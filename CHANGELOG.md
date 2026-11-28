@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.15
+
 - Custom Lab in Sparkton (the red-roofed house): win battles to collect broken robot parts, then Inventor Izzy builds a one-of-a-kind robot from a HEAD, BODY, ARMS and LEGS of your choice (600 bolts). The body sets the type, the legs set the weight class
 - Bosses always drop a part; trainers and wild robots sometimes do
 - (nothing yet)
