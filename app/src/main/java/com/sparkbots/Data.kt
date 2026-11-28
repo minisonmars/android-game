@@ -153,7 +153,41 @@ object Dex {
         Species(14, "SOLARION", PType.HEAT, WClass.MIDDLE, 86, 96, 80, 76,
             listOf(1 to "flamejet", 1 to "turbo", 1 to "overclock", 20 to "magmafist", 25 to "solar"),
             Look(1, 3, 1, 4, 3, 3, Pal.GOLD, Pal.ORANGE, Pal.RED), 20, 140,
-            "A legend said to carry a tiny sun in its chest.", legendary = true)
+            "A legend said to carry a tiny sun in its chest.", legendary = true),
+        // Wave 2: original robots that nod to classic kinds of film and game robots.
+        Species(15, "COMPACTO", PType.IMPACT, WClass.LIGHT, 40, 54, 44, 80,
+            listOf(1 to "bonk", 1 to "polish", 7 to "dash", 12 to "piston", 20 to "oilup", 28 to "gearcrush"),
+            Look(0, 0, 0, 0, 1, 2, Pal.TAN, Pal.BROWN), 180, 56, "Tidies up rubbish into neat little cubes. Keeps the shiny bits."),
+        Species(16, "BLEEPDOME", PType.SPARK, WClass.LIGHT, 38, 50, 42, 88,
+            listOf(1 to "beep", 1 to "zap", 6 to "fizz", 11 to "sparkshot", 19 to "overclock", 27 to "thunder"),
+            Look(1, 1, 2, 1, 0, 1, Pal.WHITE, Pal.BLUE), 190, 55, "Talks only in bleeps and whistles. Everyone understands it anyway."),
+        Species(17, "PROTOCOG", PType.SONIC, WClass.MIDDLE, 54, 58, 60, 62,
+            listOf(1 to "beep", 1 to "polish", 8 to "honk", 13 to "buzz", 20 to "oilup", 28 to "boom"),
+            Look(2, 0, 0, 0, 1, 0, Pal.GOLD, Pal.TAN), 120, 64, "Speaks six million languages, and worries in all of them."),
+        Species(18, "BIGBOLT", PType.IMPACT, WClass.HEAVY, 88, 86, 80, 26,
+            listOf(1 to "bonk", 1 to "polish", 10 to "piston", 17 to "oilup", 25 to "gearcrush"),
+            Look(2, 1, 0, 0, 2, 0, Pal.GREY, Pal.DARKGREY), 50, 82, "A gentle giant from the sky. Loves comics and squirrels."),
+        Species(19, "ROBOROVER", PType.MAGNET, WClass.LIGHT, 40, 52, 40, 88,
+            listOf(1 to "tug", 1 to "dash", 7 to "honk", 12 to "magnobeam", 19 to "turbo", 27 to "ironstorm"),
+            Look(0, 3, 1, 1, 0, 1, Pal.GREY, Pal.PURPLE), 190, 55, "A loyal robot dog. Fetches bolts, but won't give them back."),
+        Species(20, "WHEELWARP", PType.HEAT, WClass.MIDDLE, 54, 66, 54, 70,
+            listOf(1 to "puff", 1 to "dash", 8 to "turbo", 13 to "flamejet", 20 to "piston", 28 to "magmafist"),
+            Look(3, 3, 1, 3, 1, 1, Pal.RED, Pal.BLUE), 110, 66, "Folds up into a race car when it's in a hurry. Always in a hurry."),
+        Species(21, "VALKYRIX", PType.SPARK, WClass.HEAVY, 80, 90, 76, 40,
+            listOf(1 to "zap", 1 to "polish", 9 to "sparkshot", 16 to "overclock", 24 to "thunder"),
+            Look(0, 3, 1, 3, 3, 3, Pal.WHITE, Pal.BLUE, Pal.YELLOW), 40, 86, "A giant battle suit with a tiny, very brave pilot robot inside."),
+        Species(22, "DUSTDISC", PType.FROST, WClass.LIGHT, 36, 46, 44, 94,
+            listOf(1 to "chill", 1 to "dash", 6 to "frostbite", 11 to "icespike", 18 to "turbo", 26 to "blizzard"),
+            Look(1, 2, 0, 0, 0, 1, Pal.SKY, Pal.DARKGREY), 200, 52, "Zooms round floors hoovering up crumbs. Bumps into everything."),
+        Species(23, "SCREENIE", PType.SONIC, WClass.MIDDLE, 56, 60, 56, 64,
+            listOf(1 to "beep", 1 to "fizz", 8 to "honk", 12 to "buzz", 19 to "sparkshot", 27 to "boom"),
+            Look(0, 0, 2, 2, 1, 0, Pal.TEAL, Pal.PINK), 120, 64, "Its face is a TV. It shows cartoons when it's happy."),
+        Species(24, "PUNCHTRON", PType.IMPACT, WClass.MIDDLE, 56, 72, 56, 60,
+            listOf(1 to "bonk", 1 to "dash", 7 to "polish", 12 to "piston", 19 to "turbo", 27 to "gearcrush"),
+            Look(0, 0, 1, 0, 2, 0, Pal.RED, Pal.BLUE), 110, 66, "A retired boxing robot. Still bounces on its toes."),
+        Species(25, "GLACIOMECH", PType.FROST, WClass.HEAVY, 86, 82, 86, 26,
+            listOf(1 to "chill", 1 to "polish", 9 to "icespike", 16 to "frostbite", 24 to "blizzard"),
+            Look(3, 0, 1, 2, 3, 2, Pal.WHITE, Pal.SKY), 50, 82, "Built to dig through glaciers. Now it mostly makes snow cones.")
     )
     private val byId = all.associateBy { it.id }
     /** Robots built at the Custom Lab (ids from 100). Filled in when a save is loaded. */
@@ -163,6 +197,9 @@ object Dex {
     const val GEARPUP = 5; const val MAGNIX = 6; const val VOLTBACK = 7; const val FROSTJAW = 8
     const val IRONHULK = 9; const val FURNOX = 10; const val BOOMBLOX = 11; const val LODESTOMP = 12
     const val AURORAX = 13; const val SOLARION = 14
+    const val COMPACTO = 15; const val BLEEPDOME = 16; const val PROTOCOG = 17; const val BIGBOLT = 18
+    const val ROBOROVER = 19; const val WHEELWARP = 20; const val VALKYRIX = 21; const val DUSTDISC = 22
+    const val SCREENIE = 23; const val PUNCHTRON = 24; const val GLACIOMECH = 25
 }
 
 /** Upgrade slots bought at a Workshop. */

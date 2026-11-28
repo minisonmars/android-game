@@ -15,7 +15,7 @@ and bosses, and stop Baron Volt from locking every robot in his tower.
 - In menus and battles you can also tap the options on the screen.
 
 ### Robots
-- 12 robots in three weight classes, plus 2 legendaries:
+- 23 robots in three weight classes, plus 2 legendaries, plus robots you build yourself at the Custom Lab:
   - **Light**: fast and hard to hit (they dodge some attacks), but not very tough.
   - **Middle**: a bit of both.
   - **Heavy**: slow and never dodge, but very strong and tough.

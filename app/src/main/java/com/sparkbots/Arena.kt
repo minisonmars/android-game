@@ -44,9 +44,11 @@ private object Ladders {
         )
     )
     val POOL = listOf(
-        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX),
-        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK),
-        listOf(Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK, Dex.FURNOX, Dex.BOOMBLOX, Dex.LODESTOMP)
+        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.BLEEPDOME, Dex.DUSTDISC, Dex.COMPACTO),
+        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK,
+            Dex.ROBOROVER, Dex.PROTOCOG, Dex.SCREENIE, Dex.PUNCHTRON),
+        listOf(Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK, Dex.FURNOX, Dex.BOOMBLOX, Dex.LODESTOMP,
+            Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX)
     )
     val BASE = listOf(7, 13, 19)
     val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 3), listOf(3, 3, 3, 4, 4))

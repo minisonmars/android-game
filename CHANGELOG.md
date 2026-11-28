@@ -5,6 +5,7 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- 11 new robots to find, each a nod to a classic kind of robot: COMPACTO the tidy-up bot, BLEEPDOME, PROTOCOG, BIGBOLT the gentle giant, ROBOROVER the robot dog, WHEELWARP the car bot, VALKYRIX the battle suit, DUSTDISC, SCREENIE, PUNCHTRON and GLACIOMECH
 - (nothing yet)
 
 ## v0.1.15

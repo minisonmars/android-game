@@ -601,6 +601,7 @@ object Maps {
         m.gateFlag = "gate1"
         m.gateText = "The gate is locked. A sign says: KEY WITH THE MILLER."
         enc(Dex.ZIPPIT, 2, 4, 28); enc(Dex.CHIRPO, 2, 4, 26); enc(Dex.EMBERBUG, 3, 5, 20); enc(Dex.GEARPUP, 3, 5, 16); enc(Dex.FLURRIX, 3, 4, 10)
+        enc(Dex.BLEEPDOME, 3, 5, 8); enc(Dex.DUSTDISC, 3, 5, 8)
         sign(2, 9, "COPPER MEADOW. NORTH: THE OLD MILL AND SPARKTON.")
         sign(2, 26, "TIP: Press B while walking to run.")
         item("gear_1", 16, 11, null, keyName = "a shiny MILL GEAR")
@@ -682,7 +683,7 @@ object Maps {
         m.gateFlag = "gate2"
         m.gateText = "The bridge gate is shut. The RANGER has the key."
         enc(Dex.FLURRIX, 7, 10, 22); enc(Dex.FROSTJAW, 8, 11, 18); enc(Dex.VOLTBACK, 8, 11, 18); enc(Dex.MAGNIX, 8, 10, 18)
-        enc(Dex.ZIPPIT, 9, 11, 14); enc(Dex.GEARPUP, 9, 11, 10)
+        enc(Dex.ZIPPIT, 9, 11, 14); enc(Dex.GEARPUP, 9, 11, 10); enc(Dex.PROTOCOG, 9, 11, 10); enc(Dex.SCREENIE, 9, 11, 8)
         item("r2kit", 2, 17, Item.KIT, 3)
         item("r2super", 27, 3, Item.SUPERCHIP, 2)
         item("r2chip", 13, 4, Item.CHIP, 3)
@@ -783,6 +784,7 @@ object Maps {
         m.gateText = "A heavy door blocks the way to the tower. The GUARD can open it."
         enc(Dex.EMBERBUG, 13, 15, 18); enc(Dex.FURNOX, 13, 16, 16); enc(Dex.IRONHULK, 14, 16, 16); enc(Dex.BOOMBLOX, 13, 16, 16)
         enc(Dex.LODESTOMP, 14, 16, 16); enc(Dex.MAGNIX, 13, 15, 10); enc(Dex.CHIRPO, 13, 15, 8)
+        enc(Dex.VALKYRIX, 14, 16, 5); enc(Dex.BIGBOLT, 14, 16, 6)
         item("cell_1", 2, 13, null, keyName = "a glowing POWER CELL")
         item("cell_2", 16, 19, null, keyName = "a buzzing POWER CELL")
         item("cell_3", 3, 26, null, keyName = "a warm POWER CELL")
@@ -817,6 +819,7 @@ object Maps {
         warp(9, 0, "sparkton", 9, 16); warp(10, 0, "sparkton", 10, 16)
         enc(Dex.ZIPPIT, 4, 6, 20); enc(Dex.CHIRPO, 4, 6, 20); enc(Dex.EMBERBUG, 4, 7, 18); enc(Dex.GEARPUP, 5, 7, 16)
         enc(Dex.FLURRIX, 5, 7, 14); enc(Dex.MAGNIX, 6, 8, 7); enc(Dex.VOLTBACK, 6, 8, 5)
+        enc(Dex.COMPACTO, 5, 7, 10); enc(Dex.ROBOROVER, 5, 7, 8); enc(Dex.PUNCHTRON, 6, 8, 5)
         sign(3, 5, "COPPER HILLS. NORTH: SPARKTON.")
         sign(7, 21, "TIP: Trainers out here want a rematch every time you rest at a Repair Bay.")
         sign(2, 29, "COPPER HILLS. Mind the bumpy bits.")
@@ -838,7 +841,7 @@ object Maps {
         warp(0, 7, "route2", 28, 9); warp(0, 8, "route2", 28, 10)
         warp(35, 7, "emberton", 1, 9); warp(35, 8, "emberton", 1, 10)
         enc(Dex.FLURRIX, 11, 13, 20); enc(Dex.FROSTJAW, 11, 14, 18); enc(Dex.MAGNIX, 11, 13, 16); enc(Dex.VOLTBACK, 12, 14, 16)
-        enc(Dex.CHIRPO, 11, 13, 12); enc(Dex.LODESTOMP, 12, 14, 6)
+        enc(Dex.CHIRPO, 11, 13, 12); enc(Dex.LODESTOMP, 12, 14, 6); enc(Dex.GLACIOMECH, 12, 14, 6); enc(Dex.WHEELWARP, 12, 14, 8)
         sign(2, 6, "FROSTPINE PASS. EAST: EMBERTON.")
         sign(33, 10, "EMBERTON: JUST AHEAD. Warm toes guaranteed.")
         item("p_super", 33, 2, Item.SUPERCHIP, 2)
@@ -861,7 +864,7 @@ object Maps {
         warp(9, 31, "emberton", 9, 1); warp(10, 31, "emberton", 10, 1)
         warp(9, 0, "ridge", 9, 28); warp(10, 0, "ridge", 10, 28)
         enc(Dex.EMBERBUG, 12, 14, 20); enc(Dex.FURNOX, 12, 15, 16); enc(Dex.BOOMBLOX, 12, 14, 16); enc(Dex.CHIRPO, 12, 14, 14)
-        enc(Dex.VOLTBACK, 12, 14, 12); enc(Dex.IRONHULK, 13, 15, 10)
+        enc(Dex.VOLTBACK, 12, 14, 12); enc(Dex.IRONHULK, 13, 15, 10); enc(Dex.BIGBOLT, 13, 15, 6); enc(Dex.WHEELWARP, 12, 14, 8)
         sign(7, 29, "CINDER FLATS. NORTH: MAGMA RIDGE.")
         sign(12, 1, "Don't touch the lava. It is NOT jelly.")
         item("f_super", 1, 1, Item.SUPERCHIP, 2)
