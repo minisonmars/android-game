@@ -666,25 +666,23 @@ class MoveMenu(val r: Robot, val foe: Robot) : Step() {
 
 /** Learning a new move, forgetting an old one if there are already four. */
 suspend fun SequenceScope<Step>.learnMove(g: Game, r: Robot, m: Move) {
-    run {
-        if (r.moves.any { it.move.id == m.id }) return
-        if (r.moves.size < 4) {
-            r.moves.add(MoveSlot(m, m.pp))
-            g.audio.sfx(Sfx.UP)
-            say("${r.name} learned ${m.name}!")
-            return
-        }
-        say("${r.name} wants to learn ${m.name}, but it already knows four moves.")
-        if (!yesNo("Forget a move to make room for ${m.name}?")) { say("${r.name} did not learn ${m.name}."); return }
-        val pk = Picker("FORGET WHICH MOVE?", { r.moves.size }, rowH = 12, x = 0, y = 0, w = 160, h = 96, header = 16) { s, i, x, y, _ ->
-            val mv = r.moves[i].move
-            s.image(Art.typeIcon(mv.type), x, y)
-            s.text(mv.name, x + 12, y + 1)
-        }
-        val i = pick(pk)
-        if (i < 0) { say("${r.name} did not learn ${m.name}."); return }
-        val old = r.moves[i].move
-        r.moves[i] = MoveSlot(m, m.pp)
-        say("1, 2 and... poof! ${r.name} forgot ${old.name} and learned ${m.name}!")
+    if (r.moves.any { it.move.id == m.id }) return
+    if (r.moves.size < 4) {
+        r.moves.add(MoveSlot(m, m.pp))
+        g.audio.sfx(Sfx.UP)
+        say("${r.name} learned ${m.name}!")
+        return
     }
+    say("${r.name} wants to learn ${m.name}, but it already knows four moves.")
+    if (!yesNo("Forget a move to make room for ${m.name}?")) { say("${r.name} did not learn ${m.name}."); return }
+    val pk = Picker("FORGET WHICH MOVE?", { r.moves.size }, rowH = 12, x = 0, y = 0, w = 160, h = 96, header = 16) { s, i, x, y, _ ->
+        val mv = r.moves[i].move
+        s.image(Art.typeIcon(mv.type), x, y)
+        s.text(mv.name, x + 12, y + 1)
+    }
+    val i = pick(pk)
+    if (i < 0) { say("${r.name} did not learn ${m.name}."); return }
+    val old = r.moves[i].move
+    r.moves[i] = MoveSlot(m, m.pp)
+    say("1, 2 and... poof! ${r.name} forgot ${old.name} and learned ${m.name}!")
 }
