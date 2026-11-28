@@ -51,7 +51,7 @@ private object Ladders {
             Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX)
     )
     val BASE = listOf(7, 13, 19)
-    val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 3), listOf(3, 3, 3, 4, 4))
+    val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 4), listOf(3, 3, 3, 4, 4))
 
     /** Builds one opponent's team. Later rungs are stronger, and the champion's robots carry gadgets. */
     fun team(tier: Int, rung: Int, top: Int): List<Robot> {
@@ -83,8 +83,9 @@ fun MB.arena(tier: Int) {
         for ((i, r) in rungs.withIndex()) {
             val top = p.team.maxOfOrNull { it.level } ?: 5
             say("HOST HAL: Battle ${i + 1} of 5! Up next: ${r.name}!", "${r.name}: ${r.hello}")
+            if (i == 4) say("HOST HAL: The champion battles 2-ON-2! Two of your robots at once!")
             val won = fightRobots(g, BattleKind.TRAINER, r.name, r.outfit, Ladders.team(tier, i, top), r.lose,
-                40 * tier + i * 20 * tier, Scene.TOWN)
+                40 * tier + i * 20 * tier, Scene.TOWN, doubles = i == 4)
             if (!won) return@npc
             if (i < rungs.size - 1) {
                 val left = p.team.count { it.hp > 0 }

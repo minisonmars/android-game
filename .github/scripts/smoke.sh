@@ -97,6 +97,12 @@ A 1; sleep 0.5; shot lab-confirm
 A 1; sleep 3; shot lab-built
 A 1; sleep 0.5; shot lab-built2
 key KEYCODE_M 1; A 1; sleep 0.5; shot lab-team
+# 2-on-2 battle
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke doubles
+sleep 4
+for i in $(seq 1 6); do A 1; sleep 0.5; shot "db-$i"; done
+for i in $(seq 1 16); do A 2; sleep 0.8; shot "db2-$i"; done
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt

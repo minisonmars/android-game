@@ -71,11 +71,12 @@ class MB(val g: Game, val m: GameMap) {
     /** A mechanic who battles you once. */
     fun trainer(id: String, x: Int, y: Int, dir: Int, o: Art.Outfit, name: String, team: List<Pair<Int, Int>>,
                 before: String, after: String, prize: Int, kind: BattleKind = BattleKind.TRAINER, boss: Boolean = false,
-                visible: (Player) -> Boolean = { true }, rematch: Boolean = kind == BattleKind.TRAINER && !boss, onWin: Script? = null) {
+                visible: (Player) -> Boolean = { true }, rematch: Boolean = kind == BattleKind.TRAINER && !boss,
+                doubles: Boolean = false, onWin: Script? = null) {
         npc(id, x, y, o, dir, boss = boss, visible = visible) {
             if (!p.has("beat_$id")) {
                 say("$name: $before")
-                val won = fight(g, kind, name, o, team, after, prize, m.scene)
+                val won = fight(g, kind, name, o, team, after, prize, m.scene, doubles)
                 if (won) {
                     act { it.player.set("beat_$id"); it.player.set("again_$id") }
                     if (onWin != null) onWin()
@@ -86,7 +87,7 @@ class MB(val g: Game, val m: GameMap) {
                 if (!yesNo("Battle $name again?")) { say("$name: Scared? Fair enough. I'll be here!"); return@npc }
                 val top = p.team.maxOfOrNull { it.level } ?: 5
                 val boosted = team.map { (sp, lv) -> sp to maxOf(lv + 2, top - 1).coerceAtMost(Robot.MAX_LEVEL) }
-                val won = fight(g, kind, name, o, boosted, Rematch.WIN.random(), prize + boosted.sumOf { it.second } * 3, m.scene)
+                val won = fight(g, kind, name, o, boosted, Rematch.WIN.random(), prize + boosted.sumOf { it.second } * 3, m.scene, doubles)
                 if (won) act { it.player.set("again_$id"); it.autosave() }
             } else say("$name: $after" + if (rematch) " Rest at a Repair Bay and I'll want a rematch!" else "")
         }
@@ -114,13 +115,13 @@ class MB(val g: Game, val m: GameMap) {
 }
 
 suspend fun SequenceScope<Step>.fight(g: Game, kind: BattleKind, name: String, o: Art.Outfit?, team: List<Pair<Int, Int>>,
-                                      winLine: String, prize: Int, scene: Scene): Boolean =
-    fightRobots(g, kind, name, o, team.map { Robot(Dex.get(it.first), it.second) }, winLine, prize, scene)
+                                      winLine: String, prize: Int, scene: Scene, doubles: Boolean = false): Boolean =
+    fightRobots(g, kind, name, o, team.map { Robot(Dex.get(it.first), it.second) }, winLine, prize, scene, doubles)
 
 suspend fun SequenceScope<Step>.fightRobots(g: Game, kind: BattleKind, name: String, o: Art.Outfit?, team: List<Robot>,
-                                            winLine: String, prize: Int, scene: Scene): Boolean {
+                                            winLine: String, prize: Int, scene: Scene, doubles: Boolean = false): Boolean {
     battleIntro()
-    val b = BattleStep(BattleSetup(kind, team, scene, name, o, winLine, prize))
+    val b = BattleStep(BattleSetup(kind, team, scene, name, o, winLine, prize, doubles))
     yield(b)
     afterBattle(g, b.outcome, team, kind)
     return b.outcome == Outcome.WIN
@@ -831,6 +832,8 @@ object Maps {
             "You stepped on my sandwich! That means we battle. Those are the rules.", "Fine. You can have a crust.", 90)
         trainer("ned", 12, 18, 2, Outfits.MAN, "COLLECTOR NED", listOf(Dex.GEARPUP to 7, Dex.ZIPPIT to 6, Dex.FLURRIX to 6),
             "I have 400 robot stickers. Want to see? No? Then BATTLE!", "I'll add you to my sticker book. Under 'ouch'.", 110)
+        trainer("twins1", 6, 13, 3, Outfits.KID, "TWINS TIM AND TAM", listOf(Dex.BLEEPDOME to 7, Dex.DUSTDISC to 7, Dex.ZIPPIT to 7),
+            "TIM: We do everything together! TAM: Even battles! BOTH: 2-ON-2!", "TIM: You beat both of us. TAM: At the same time!", 140, doubles = true)
         trainer("bea", 7, 28, 1, Outfits.GIRL, "SCOUT BEA", listOf(Dex.ZIPPIT to 7),
             "I've got a badge for knots, a badge for camping, and soon a badge for beating YOU!", "No badge today. I'll make one for losing nicely.", 80)
     }
@@ -854,6 +857,8 @@ object Maps {
             "Shh! You'll scare the fish. Actually there are no fish. I'm just bored. Battle!", "Still no fish. Still bored. Thanks though!", 190)
         trainer("ivy", 25, 11, 2, Outfits.LADY, "ARTIST IVY", listOf(Dex.CHIRPO to 12, Dex.VOLTBACK to 13, Dex.FLURRIX to 12),
             "I'm painting the snow. It's taking ages. White on white. Let's battle instead!", "I'll paint a picture of your win. Mostly white.", 200)
+        trainer("duo2", 4, 9, 0, Outfits.SKIER, "SKI CLUB SAM AND SUE", listOf(Dex.FLURRIX to 13, Dex.GLACIOMECH to 13, Dex.FROSTJAW to 13),
+            "Ski Club rules: we always battle in pairs. And we always wear matching hats!", "Our hats are still matching. That's something.", 260, doubles = true)
         trainer("max", 32, 9, 2, Outfits.KID, "ROBO FAN MAX", listOf(Dex.LODESTOMP to 13),
             "My robot is the BEST. My mum said so. Want to argue?", "Okay, your robot is the best TODAY.", 170)
     }
@@ -875,6 +880,8 @@ object Maps {
             "Is it hot in here or is it just my robots? It's my robots.", "Cooled off. Literally.", 220)
         trainer("mel", 8, 22, 3, Outfits.DJ, "SINGER MEL", listOf(Dex.BOOMBLOX to 14, Dex.CHIRPO to 14),
             "La la LAAA! That's my battle song. It's also my only song.", "That was my sad song. I have two now.", 220)
+        trainer("duo3", 17, 19, 2, Outfits.WELDER, "FORGE BROS FIZZ AND FUZZ", listOf(Dex.FURNOX to 15, Dex.WHEELWARP to 15, Dex.BIGBOLT to 15),
+            "FIZZ: Two hammers! FUZZ: Two anvils! FIZZ: Two... wait, what were we doing? FUZZ: BATTLING!", "FIZZ: We got hammered. FUZZ: Ha. Good one.", 300, doubles = true)
         trainer("roo", 11, 6, 2, Outfits.TINKER, "TINKER ROO", listOf(Dex.VOLTBACK to 14, Dex.IRONHULK to 15, Dex.GEARPUP to 14),
             "I'm cousins with TINKER LU. She says you're good. I say prove it!", "Okay, LU was right. Don't tell her I said that.", 240)
     }

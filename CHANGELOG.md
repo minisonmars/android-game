@@ -5,6 +5,7 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- 2-ON-2 battles: two of your robots against two of theirs at once. Pick a move and a target for each robot. Look out for the Twins in Copper Hills, the Ski Club in Frostpine Pass, the Forge Bros in Cinder Flats, and every arena champion
 - (nothing yet)
 
 ## v0.1.16

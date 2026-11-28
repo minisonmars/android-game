@@ -24,14 +24,18 @@ class BattleSetup(
     val trainer: String = "",
     val outfit: Art.Outfit? = null,
     val winLine: String = "",
-    val prize: Int = 0
+    val prize: Int = 0,
+    val doubles: Boolean = false
 )
 
 /** A battle as one step of a world script. */
 class BattleStep(val setup: BattleSetup) : Step() {
     var outcome = Outcome.WIN
-    private var battle: Battle? = null
-    override fun begin(g: Game) { battle = Battle(g, setup, this) }
+    private var battle: BattleView? = null
+    override fun begin(g: Game) {
+        val two = setup.doubles && setup.enemies.size >= 2 && g.player.team.count { !it.fainted } >= 2
+        battle = if (two) DoubleBattle(g, setup, this) else Battle(g, setup, this)
+    }
     override fun update(g: Game) { if (battle!!.runner.update(g)) done = true }
     override fun draw(g: Game, s: Gfx) {
         val b = battle ?: return
@@ -48,7 +52,7 @@ class Anim(val frames: Int, val fn: (Int) -> Unit) : Step() {
     override fun update(g: Game) { fn(n); n++; if (n >= frames) done = true }
 }
 
-class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
+class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) : BattleView {
     private val p = g.player
     private val enemies = setup.enemies
     private var pi = p.team.indexOfFirst { !it.fainted }.coerceAtLeast(0)
@@ -75,7 +79,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
     private var fxOnFoe = true
     private var shake = 0
 
-    val runner = Runner { main() }
+    override val runner = Runner { main() }
 
     private val isWild get() = setup.kind == BattleKind.WILD || setup.kind == BattleKind.LEGEND
 
@@ -538,7 +542,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
 
     // ---------- Drawing ----------
 
-    fun draw(s: Gfx) {
+    override fun draw(s: Gfx) {
         val sc = setup.scene
         val sx = if (shake > 0) { shake--; if (shake % 2 == 0) 2 else -2 } else 0
         s.rect(0, 0, 160, 96, sc.sky)

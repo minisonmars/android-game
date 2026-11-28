@@ -71,6 +71,7 @@ class Game(val activity: MainActivity) {
         devMode = prefs.getBoolean("dev", false)
         when (activity.intent?.getStringExtra("smoke")) {
             "battle" -> this.run { smokeBattle() }
+            "doubles" -> this.run { smokeBattle(doubles = true) }
             "workshop" -> this.run { smokeWorkshop() }
             "evolve" -> this.run { smokeWorkshop(evolve = true) }
             else -> {
@@ -84,7 +85,7 @@ class Game(val activity: MainActivity) {
     var testMode = false
         private set
 
-    private suspend fun SequenceScope<Step>.smokeBattle() {
+    private suspend fun SequenceScope<Step>.smokeBattle(doubles: Boolean = false) {
         testMode = true
         player = Player().apply {
             add(Robot(Dex.get(Dex.ZIPPIT), 12).apply { mark = 2; fit(Gadgets.get("sword")!!); heal() })
@@ -94,7 +95,7 @@ class Game(val activity: MainActivity) {
         act { it.world.enter("route1", 10, 24, 1) }
         wait(30)
         val b = BattleStep(BattleSetup(BattleKind.TRAINER, listOf(Robot(Dex.get(Dex.MAGNIX), 10), Robot(Dex.get(Dex.FROSTJAW), 10)),
-            Scene.WOODS, "SKIER JO", Outfits.SKIER, "Brrr!", 100))
+            Scene.WOODS, "SKIER JO", Outfits.SKIER, "Brrr!", 100, doubles))
         yield(b)
         say("Test battle finished: ${b.outcome}")
     }
