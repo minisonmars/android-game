@@ -32,7 +32,9 @@ class CustomSpec(val id: Int, val name: String, val head: Int, val body: Int, va
                 return (a.take((a.length + 1) / 2) + b.takeLast(b.length / 2)).take(9)
             }
             val (h, b, a, l) = parts
-            return listOf(mix(h, b), mix(b, l), mix(a, h), mix(l, a)).distinct().take(3)
+            val taken = Dex.all.map { it.name }.toSet() + Dex.custom.values.map { it.name }
+            return listOf(mix(h, b), mix(b, l), mix(a, h), mix(l, a))
+                .map { if (it in taken) it.take(6) + "-C" else it }.distinct().take(3)
         }
     }
 }
