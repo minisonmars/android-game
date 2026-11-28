@@ -5,6 +5,9 @@ name: Smoke test
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write # to keep the screenshots on the smoke-shots branch
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -44,3 +47,14 @@ jobs:
         with:
           name: smoke-results
           path: shots/
+
+      - name: Keep the screenshots on the smoke-shots branch
+        if: always()
+        run: |
+          cd shots
+          git init -q -b smoke-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Smoke test screenshots"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" smoke-shots
