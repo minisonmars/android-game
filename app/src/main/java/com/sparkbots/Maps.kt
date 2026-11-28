@@ -498,13 +498,13 @@ object Maps {
             }
         }
         trainer("tom", 6, 14, 3, Outfits.MECH, "MECHANIC TOM", listOf(Dex.CHIRPO to 4, Dex.ZIPPIT to 4),
-            "Hey! Let's see how your robot handles mine!", "Your robot's got some spark! Well done.", 80)
+            "Oi! New kid! My robots have been practising their winning faces all week!", "Okay, your robot's got spark. I'm only a LITTLE bit jealous.", 80)
         trainer("pip", 14, 20, 2, Outfits.KID, "YOUNGSTER PIP", listOf(Dex.EMBERBUG to 5),
-            "My EMBERBUG is the warmest robot ever! Battle me!", "Aww. EMBERBUG and I will train harder!", 60)
+            "My EMBERBUG is so hot it makes toast just by looking at bread!", "Aww. EMBERBUG says it was letting you win. It wasn't.", 60)
         // Foreman Flint, the first boss
         for (x in 9..10) trigger(x, 3, { it.has("gate1") && !it.has("beat_flint") }) {
             say("FOREMAN FLINT: Stop right there! Nobody gets through my yard without a battle.",
-                "FOREMAN FLINT: My robots are built tough. Let's see what you've got!")
+                "FOREMAN FLINT: My robots are built tough. Tougher than my sandwiches, and those have BOLTS in.")
             val won = fight(g, BattleKind.BOSS, "FOREMAN FLINT", Outfits.FLINT, listOf(Dex.GEARPUP to 7, Dex.IRONHULK to 9),
                 "Ha! You've got real talent, kid.", 300, Scene.MEADOW)
             if (won) {
@@ -556,13 +556,13 @@ object Maps {
         item("r2big", 22, 14, Item.BIGKIT, 1)
         item("r2jump", 14, 16, Item.JUMP, 1)
         trainer("mo", 4, 6, 0, Outfits.HIKER, "HIKER MO", listOf(Dex.GEARPUP to 10, Dex.IRONHULK to 10),
-            "These woods are full of tough robots. Are you tough too?", "You're tougher than a mountain!", 160,
+            "I've climbed every hill in these woods. You look like a small hill. Battle!", "I've been flattened! By a small hill!", 160,
             onWin = { act { it.player.set("woods_mo") } })
         trainer("jo", 12, 12, 1, Outfits.SKIER, "SKIER JO", listOf(Dex.FLURRIX to 10, Dex.FROSTJAW to 11),
-            "Whoosh! My robots are as cool as ice!", "Brrr, you melted my defence!", 170,
+            "Whoosh! My robots are so cool, penguins ask THEM for advice!", "Brrr. You melted my cool. And my pride.", 170,
             onWin = { act { it.player.set("woods_jo") } })
         trainer("lu", 9, 16, 3, Outfits.TINKER, "TINKER LU", listOf(Dex.MAGNIX to 10, Dex.VOLTBACK to 11),
-            "I built my robots myself! Want to see them work?", "Back to the workbench for me!", 170,
+            "I built my robots myself! Mostly. There were a few spare screws left over...", "Ah. THAT'S what the spare screws were for.", 170,
             onWin = { act { it.player.set("woods_lu") } })
         npc("ranger", 15, 8, Outfits.RANGER) {
             val n = p.count("woods_")
@@ -656,9 +656,9 @@ object Maps {
         item("rjump", 1, 28, Item.JUMP, 1)
         item("rsuper", 18, 12, Item.SUPERCHIP, 2)
         trainer("bo", 5, 10, 3, Outfits.WELDER, "WELDER BO", listOf(Dex.FURNOX to 15, Dex.EMBERBUG to 15),
-            "Sparks fly when I battle! Ready?", "You put out my fire! Nicely done.", 240)
+            "Sparks fly when I battle! Mostly onto my eyebrows. Ready?", "You put out my fire! My eyebrows thank you.", 240)
         trainer("rox", 14, 20, 2, Outfits.DJ, "DJ ROX", listOf(Dex.CHIRPO to 15, Dex.BOOMBLOX to 16),
-            "Drop the beat, BOOMBLOX!", "That battle had rhythm!", 240)
+            "Drop the beat, BOOMBLOX! No, not on my foot!", "You won and you've got rhythm? Unfair.", 240)
         npc("guard", 11, 5, Outfits.GUARD, dir = 2) {
             val n = p.count("cell_")
             when {
@@ -681,9 +681,9 @@ object Maps {
     private fun tower(b: MB) = with(b) {
         warp(5, 11, "ridge", 9, 4); warp(6, 11, "ridge", 9, 4)
         trainer("zed", 2, 8, 3, Outfits.GUARD, "GUARD ZED", listOf(Dex.VOLTBACK to 17, Dex.MAGNIX to 18),
-            "The Baron isn't seeing visitors!", "Okay, okay! You can go up.", 300)
+            "The Baron isn't seeing visitors! He's very busy. Polishing things.", "Okay, okay! Go up. Wipe your feet.", 300)
         trainer("kay", 9, 4, 2, Outfits.GUARD, "GUARD KAY", listOf(Dex.LODESTOMP to 18, Dex.ZIPPIT to 18),
-            "You got past ZED? You won't get past me!", "The Baron is just ahead. Gulp.", 300)
+            "You got past ZED? ZED can't even get past a revolving door!", "The Baron is just ahead. Tell him I tried. Really hard.", 300)
         npc("baron", 6, 1, Outfits.BARON, dir = 0, boss = true, visible = { !it.has("beat_baron") }) {
             if (!p.has("beat_zed") || !p.has("beat_kay")) {
                 say("BARON VOLT: Who let you in? GUARDS! Deal with this child!", "(Beat both guards first.)")
@@ -691,7 +691,7 @@ object Maps {
             }
             say("BARON VOLT: So, you're the one who's been beating my friends.",
                 "BARON VOLT: Robots are much better off in my tower, all lined up and polished. Every single one of them!",
-                "BARON VOLT: If you think robots should be free to roam, you'll have to prove it in battle!")
+                "BARON VOLT: If you think robots should be free to roam, you'll have to prove it in battle!", "BARON VOLT: Also, you're standing on my good carpet.")
             val won = fight(g, BattleKind.BOSS, "BARON VOLT", Outfits.BARON,
                 listOf(Dex.VOLTBACK to 20, Dex.MAGNIX to 20, Dex.LODESTOMP to 21, Dex.SOLARION to 23),
                 "Maybe... robots are happiest with friends, not in a tower.", 1000, Scene.TOWER)

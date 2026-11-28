@@ -95,6 +95,10 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             say("${setup.trainer} wants to battle!")
             yield(Anim(16) { trainerX = 112 + it * 3 })
             trainerX = -1
+        }
+        // See who you're up against, then pick who goes first
+        pi = chooseLead()
+        if (!isWild) {
             eShown = true
             say("${setup.trainer} sends out ${foe.name}!")
         }
@@ -105,6 +109,47 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             if (ended) break
         }
         g.audio.play(null)
+    }
+
+    /** Shows the other side's robots and lets you pick who battles first. */
+    private suspend fun SequenceScope<Step>.chooseLead(): Int {
+        val first = p.team.indexOfFirst { !it.fainted }.coerceAtLeast(0)
+        if (p.team.count { !it.fainted } <= 1) return first
+        val title = if (isWild) "WHO WILL YOU SEND?" else "PICK YOUR FIRST ROBOT"
+        val pk = Picker(title, { p.team.size }, rowH = 14, x = 0, y = 58, w = 160, h = 86, canCancel = false, header = 17) { s, i, x, y, _ ->
+            val r = p.team[i]
+            s.image(Art.typeIcon(r.species.type), x, y + 2)
+            s.text(r.name, x + 12, y + 3, if (r.fainted) Pal.GREY else Pal.INK)
+            s.text("L${r.level}", x + 74, y + 3)
+            val f = r.hp.toFloat() / r.maxHp
+            s.bar(x + 98, y + 5, 40, f, s.hpColour(f), 2)
+        }
+        pk.cursor = first
+        yield(PushLayer { s -> drawLineup(s) })
+        var chosen: Int
+        while (true) {
+            chosen = pick(pk)
+            if (chosen >= 0 && !p.team[chosen].fainted) break
+            say("${p.team[chosen.coerceAtLeast(0)].name} is out of power. Pick another robot!")
+        }
+        yield(PopLayer())
+        return chosen
+    }
+
+    /** The other side's team, so you can plan. */
+    private fun drawLineup(s: Gfx) {
+        s.box(0, 0, 160, 58)
+        s.rect(3, 3, 154, 11, Pal.NAVY)
+        s.text(if (isWild) "A WILD ROBOT!" else "${setup.trainer}'S TEAM".take(24), 7, 5, Pal.WHITE)
+        val n = enemies.size
+        val slot = 152 / maxOf(n, 1)
+        for ((i, r) in enemies.withIndex()) {
+            val cx = 4 + slot * i + slot / 2
+            s.imageScaled(Art.robot(r.species), cx - 12, 15, 24, 24)
+            s.image(Art.typeIcon(r.species.type), cx - 13, 41)
+            s.text("L${r.level}", cx - 2, 42)
+            s.textCentre(r.species.wclass.label.take(1) + " " + r.species.type.label.take(3), cx, 50, Pal.DARKGREY)
+        }
     }
 
     private suspend fun SequenceScope<Step>.sendOut() {
@@ -286,6 +331,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
                 eDx = 0; pDx = 0
                 val name = if (mine) target.name else target.name
                 say(if (target.species.wclass == WClass.LIGHT && chance(0.6f)) "$name dodged out of the way!" else "It missed!")
+                if (chance(0.5f)) say(Quips.MISS.random())
                 return 0
             }
         }
@@ -308,7 +354,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
                 eFlash = 0; pFlash = 0
                 yield(hpAnim(!mine))
                 if (crit) say("A lucky hit!")
-                if (eff > 1f) say("It's super effective!") else if (eff < 1f) say("It's not very effective...")
+                if (eff > 1f) { say("It's super effective!"); if (chance(0.4f)) say(Quips.SUPER.random()) }
+                else if (eff < 1f) { say("It's not very effective..."); if (chance(0.4f)) say(Quips.WEAK.random()) }
             }
             MoveKind.REPAIR -> {
                 val before = user.hp
@@ -352,6 +399,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             yield(Anim(16) { eDy = it * 3 })
             eShown = false; eDy = 0
             say("${if (isWild) "Wild " else ""}${foe.name} powered down!")
+            if (!isWild && ei + 1 < enemies.size) say("${setup.trainer}: " + Quips.TRAINER_LOSES_ONE.random())
             giveXp()
             if (ei + 1 < enemies.size) {
                 ei++
@@ -381,6 +429,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             yield(Anim(16) { pDy = it * 3 })
             pShown = false; pDy = 0
             say("${me.name} powered down!")
+            say(Quips.MY_FAINT.random().replace("#", me.name))
+            if (!isWild) say("${setup.trainer}: " + Quips.TRAINER_GLOATS.random())
             if (p.team.none { !it.fainted }) {
                 g.audio.play(null)
                 say("You have no robots with power left!", "You hurry back to the Repair Bay...")
@@ -685,4 +735,45 @@ suspend fun SequenceScope<Step>.learnMove(g: Game, r: Robot, m: Move) {
     val old = r.moves[i].move
     r.moves[i] = MoveSlot(m, m.pp)
     say("1, 2 and... poof! ${r.name} forgot ${old.name} and learned ${m.name}!")
+}
+
+
+/** Cheeky (but friendly) things people and the narrator say in battle. */
+object Quips {
+    val MISS = listOf(
+        "Whoosh! The air took a real beating there.",
+        "That move needs glasses.",
+        "Somewhere, a cloud felt that.",
+        "Nice practice swing!",
+        "Missed by a mile. Well, a metre. Ish."
+    )
+    val SUPER = listOf(
+        "Ouch! That'll need more than a plaster.",
+        "Bonk! Somebody's going to need a lie down.",
+        "That one's going in the highlights reel!",
+        "Beep boop... that's robot for OW."
+    )
+    val WEAK = listOf(
+        "It tickled. Mildly.",
+        "Was that a move or a friendly pat?",
+        "The other robot yawned.",
+        "Maybe try a different type?"
+    )
+    val MY_FAINT = listOf(
+        "# needs a little lie down.",
+        "# is having a quick nap. Robot naps are very important.",
+        "# says it meant to do that."
+    )
+    val TRAINER_LOSES_ONE = listOf(
+        "That was just a warm-up! Honest!",
+        "Fine. FINE. I've got more!",
+        "I'm not cross. This is my happy face.",
+        "Okay, that was quite good. Don't tell anyone I said that."
+    )
+    val TRAINER_GLOATS = listOf(
+        "Ha! Did you see that? Did EVERYONE see that?",
+        "Oops! Sorry. Not sorry. Bit sorry.",
+        "Maybe pack a spare robot next time!",
+        "I'd say good try, but I'm too busy celebrating."
+    )
 }

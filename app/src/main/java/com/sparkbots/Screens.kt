@@ -80,12 +80,14 @@ class Summary(val r: Robot) : Step() {
 /** The menu opened with START in the world. */
 suspend fun SequenceScope<Step>.startMenu(g: Game) {
     val p = g.player
-    val labels = listOf("TEAM", "BAG", "ROBODEX", p.name, "SAVE", "SETTINGS", "CLOSE")
-    val menu = Picker("", { labels.size }, rowH = 12, x = 92, y = 0, w = 68, h = 96, header = 6) { s, i, x, y, _ ->
+    val labels = listOf("TEAM", "BAG", "ROBODEX", p.name, "SAVE", "SETTINGS") + (if (g.devMode) listOf("DEV MODE") else emptyList()) + "CLOSE"
+    val menu = Picker("", { labels.size }, rowH = 12, x = 92, y = 0, w = 68, h = labels.size * 12 + 12, header = 6) { s, i, x, y, _ ->
         s.text(labels[i], x, y + 2)
     }
     while (true) {
-        when (pick(menu)) {
+        val choice = pick(menu)
+        if (choice >= 0 && labels[choice] == "DEV MODE") { if (devMenu(g)) return; continue }
+        when (choice) {
             0 -> teamMenu(g)
             1 -> bagMenu(g)
             2 -> robodex(g)

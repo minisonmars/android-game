@@ -59,6 +59,8 @@ class Game(val activity: MainActivity) {
     var fade = 0f
     var inWorld = false
     var fastText = false
+    var devMode = false
+    var noWild = false
     private val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val saveFile = File(activity.filesDir, "save.json")
 
@@ -66,6 +68,7 @@ class Game(val activity: MainActivity) {
         audio.musicOn = prefs.getBoolean("music", true)
         audio.soundOn = prefs.getBoolean("sound", true)
         fastText = prefs.getBoolean("fastText", false)
+        devMode = prefs.getBoolean("dev", false)
         if (activity.intent?.getStringExtra("smoke") == "battle") this.run { smokeBattle() } else this.run { titleScreen() }
     }
 
@@ -135,7 +138,7 @@ class Game(val activity: MainActivity) {
 
     fun saveSettings() {
         prefs.edit().putBoolean("music", audio.musicOn).putBoolean("sound", audio.soundOn)
-            .putBoolean("fastText", fastText).apply()
+            .putBoolean("fastText", fastText).putBoolean("dev", devMode).apply()
         if (!audio.musicOn) audio.play(null) else if (inWorld) audio.play(world.map.song)
     }
 
@@ -195,6 +198,8 @@ class Title : Step() {
     private var n = 0
     private var options = listOf<Pair<String, Int>>()
     private var version = ""
+    private var secretTaps = 0
+    private var secretMsg = 0
 
     override fun begin(g: Game) {
         options = (if (g.hasSave()) listOf("CONTINUE" to CONTINUE) else emptyList()) + listOf("NEW GAME" to NEW, "SETTINGS" to SETTINGS)
@@ -209,6 +214,18 @@ class Title : Step() {
         val i = g.input
         if (i.repeat(Btn.UP)) { c = (c + options.size - 1) % options.size; g.audio.sfx(Sfx.BLIP) }
         if (i.repeat(Btn.DOWN)) { c = (c + 1) % options.size; g.audio.sfx(Sfx.BLIP) }
+        // Secret: tap the bottom line 7 times to switch dev mode on or off
+        if (g.tapAt(0, 122, 160, 22)) {
+            secretTaps++
+            if (secretTaps >= 7) {
+                secretTaps = 0
+                g.devMode = !g.devMode
+                g.saveSettings()
+                g.audio.sfx(Sfx.UP)
+                secretMsg = 120
+            }
+        }
+        if (secretMsg > 0) secretMsg--
         val tap = g.tapIn(40, 92, 80, options.size * 11, 11)
         if (tap in options.indices) { c = tap; answer = options[c].second; g.audio.sfx(Sfx.SELECT); done = true; return }
         if (i.pressed(Btn.A) || i.pressed(Btn.START)) { answer = options[c].second; g.audio.sfx(Sfx.SELECT); done = true }
@@ -243,7 +260,11 @@ class Title : Step() {
             s.text(o.first, 56, y, Pal.WHITE)
         }
         val v = Updater.available(g.activity)
-        if (v != null) {
+        if (secretMsg > 0) {
+            s.rect(0, 124, 160, 20, Pal.PURPLE)
+            s.textCentre(if (g.devMode) "DEV MODE ON" else "DEV MODE OFF", 80, 126, Pal.WHITE)
+            s.textCentre("SEE MENU IN THE GAME", 80, 136, Pal.WHITE)
+        } else if (v != null) {
             s.rect(0, 124, 160, 11, Pal.ORANGE)
             s.textCentre("VERSION $v IS READY", 80, 126, Pal.INK)
             s.textCentre("SETTINGS > UPDATES", 80, 136, Pal.ORANGE)

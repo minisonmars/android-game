@@ -151,7 +151,7 @@ class World(val g: Game) {
         }
         val t = map.triggers.firstOrNull { it.x == p.x && it.y == p.y && it.active(p) }
         if (t != null) { g.run(t.script); return }
-        if (map.tile(p.x, p.y, p) in GameMap.GRASS && map.encounters.isNotEmpty() && p.team.isNotEmpty()) {
+        if (map.tile(p.x, p.y, p) in GameMap.GRASS && map.encounters.isNotEmpty() && p.team.isNotEmpty() && !g.noWild) {
             if (Random.nextInt(100) < 11) wildBattle()
         }
     }
