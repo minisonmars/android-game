@@ -204,7 +204,8 @@ class World(val g: Game) {
             val nx = n.x + dx[d]; val ny = n.y + dy[d]
             if (kotlin.math.abs(nx - n.homeX) > 2 || kotlin.math.abs(ny - n.homeY) > 2) continue
             if (!free(nx, ny) || (nx == p.x && ny == p.y) || (moving && nx == fromX && ny == fromY)) continue
-            if (map.warpAt(nx, ny) != null) continue
+            // Never wander into or next to a doorway, so nobody blocks the way in
+            if (map.warps.any { kotlin.math.abs(it.x - nx) + kotlin.math.abs(it.y - ny) <= 1 }) continue
             n.x = nx; n.y = ny
             n.offX = -dx[d] * 16; n.offY = -dy[d] * 16
         }

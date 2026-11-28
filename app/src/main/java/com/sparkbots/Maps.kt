@@ -457,7 +457,7 @@ object Maps {
                 "PROF WREN: Come to my lab first and I'll give you a robot of your own. It's the one with the blue roof!")
             act { it.player.y = 2; it.player.dir = 0 }
         }
-        talker("girl", 13, 7, Outfits.GIRL, "My robot polishes itself every morning. I wish I could do that!", wander = true)
+        talker("girl", 14, 15, Outfits.GIRL, "My robot polishes itself every morning. I wish I could do that!", wander = true)
         talker("man", 6, 14, Outfits.MAN,
             "Want to make your robots stronger? Battle to level them up, or visit MAC at the Workshop for upgrade parts.", wander = true)
         talker("kid", 5, 12, Outfits.KID, "I saw a robot made of crystals once! It was in a cave in the snowy woods. Nobody believes me.")

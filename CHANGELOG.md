@@ -5,7 +5,7 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
-- (nothing yet)
+- People walking around town no longer stand in doorways and block the way in
 
 ## v0.1.2
 
