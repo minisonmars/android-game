@@ -176,11 +176,13 @@ class Title : Step() {
     private var c = 0
     private var n = 0
     private var options = listOf<Pair<String, Int>>()
+    private var version = ""
 
     override fun begin(g: Game) {
         options = (if (g.hasSave()) listOf("CONTINUE" to CONTINUE) else emptyList()) + listOf("NEW GAME" to NEW, "SETTINGS" to SETTINGS)
         c = 0; n = 0
         g.fade = 0f
+        version = Updater.installedVersion(g.activity)
         Updater.checkInBackground(g.activity)
     }
 
@@ -227,7 +229,7 @@ class Title : Step() {
             s.rect(0, 124, 160, 11, Pal.ORANGE)
             s.textCentre("VERSION $v IS READY", 80, 126, Pal.INK)
             s.textCentre("SETTINGS > UPDATES", 80, 136, Pal.ORANGE)
-        } else s.textCentre("VERSION " + Updater.installedVersion(g.activity), 80, 134, Pal.GREY)
+        } else s.textCentre("VERSION $version", 80, 134, Pal.GREY)
     }
 }
 

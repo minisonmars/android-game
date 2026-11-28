@@ -88,7 +88,7 @@ class MainActivity : Activity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val b = keyButton(keyCode)
-        if (b >= 0) { game.input.keys[b] = true; return true }
+        if (b >= 0) { if (event.repeatCount == 0) game.input.pulse(b); game.input.keys[b] = true; return true }
         return super.onKeyDown(keyCode, event)
     }
 
