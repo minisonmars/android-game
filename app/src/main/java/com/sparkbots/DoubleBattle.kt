@@ -423,7 +423,7 @@ class DoubleBattle(val g: Game, val setup: BattleSetup, val step: BattleStep) : 
                 s.box(2, 2, 74, 6 + list.size * 15)
                 for ((k, r) in list.withIndex()) {
                     val y = 5 + k * 15
-                    s.text(r.name.take(9), 6, y)
+                    s.text(r.species.name.take(8), 6, y)
                     s.textRight("L${r.level}", 73, y)
                     val f = (shownHp[r] ?: r.hp.toFloat()) / r.maxHp
                     s.bar(6, y + 8, 66, f, s.hpColour(f), 3)
@@ -436,7 +436,7 @@ class DoubleBattle(val g: Game, val setup: BattleSetup, val step: BattleStep) : 
                 s.box(82, 54, 76, 6 + list.size * 20)
                 for ((k, r) in list.withIndex()) {
                     val y = 57 + k * 20
-                    s.text(r.name.take(9), 86, y)
+                    s.text(r.species.name.take(8), 86, y)
                     s.textRight("L${r.level}", 155, y)
                     val shown = shownHp[r] ?: r.hp.toFloat()
                     val f = shown / r.maxHp
