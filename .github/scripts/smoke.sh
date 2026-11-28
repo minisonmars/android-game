@@ -40,6 +40,12 @@ A 2; sleep 1; shot moves
 A 10; sleep 1; shot battle-2
 A 2; A 10; shot battle-3
 key KEYCODE_M 1; shot menu
+# A trainer battle straight away, with a made-up team (never saved)
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke battle
+sleep 4
+for i in $(seq 1 8); do A 1; sleep 0.5; shot "tb-$i"; done
+for i in $(seq 1 12); do A 2; sleep 0.8; shot "tb2-$i"; done
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt

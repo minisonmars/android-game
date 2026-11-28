@@ -66,7 +66,25 @@ class Game(val activity: MainActivity) {
         audio.musicOn = prefs.getBoolean("music", true)
         audio.soundOn = prefs.getBoolean("sound", true)
         fastText = prefs.getBoolean("fastText", false)
-        this.run { titleScreen() }
+        if (activity.intent?.getStringExtra("smoke") == "battle") this.run { smokeBattle() } else this.run { titleScreen() }
+    }
+
+    /** Only for the automatic emulator test: a quick battle with a made-up team that is never saved. */
+    var testMode = false
+        private set
+
+    private suspend fun SequenceScope<Step>.smokeBattle() {
+        testMode = true
+        player = Player().apply {
+            add(Robot(Dex.get(Dex.ZIPPIT), 12)); add(Robot(Dex.get(Dex.FURNOX), 11))
+            bag[Item.CHIP.ordinal] = 5; bag[Item.KIT.ordinal] = 3; set("starter")
+        }
+        act { it.world.enter("route1", 10, 24, 1) }
+        wait(30)
+        val b = BattleStep(BattleSetup(BattleKind.TRAINER, listOf(Robot(Dex.get(Dex.MAGNIX), 10), Robot(Dex.get(Dex.FROSTJAW), 10)),
+            Scene.WOODS, "SKIER JO", Outfits.SKIER, "Brrr!", 100))
+        yield(b)
+        say("Test battle finished: ${b.outcome}")
     }
 
     fun run(s: Script) { runner = Runner(s) }
@@ -101,7 +119,7 @@ class Game(val activity: MainActivity) {
 
     fun hasSave() = saveFile.exists()
 
-    fun save(): Boolean = try {
+    fun save(): Boolean = if (testMode) false else try {
         val tmp = File(activity.filesDir, "save.tmp")
         tmp.writeText(player.toJson().toString())
         tmp.renameTo(saveFile)
