@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.8
+
 - Before every battle you see the other side's robots and pick which of yours goes first
 - Cheekier battle talk: trainers and the narrator crack (friendly) jokes
 - Dev mode for testing: tap the bottom line of the title screen 7 times, then find DEV MODE in the MENU (level up, max upgrades, bolts, items, any robot, jump to places, skip stages, wild robots on or off)
