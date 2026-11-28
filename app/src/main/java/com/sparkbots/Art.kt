@@ -431,6 +431,9 @@ object Art {
     fun robot(s: Species, mark: Int = 1): Bitmap = robotCache.getOrPut(s.id * 10 + mark) { buildRobot(s, mark).bitmap() }
 
     /** A robot as it really looks: its V2/V3 form plus any gadgets fitted. */
+    /** A robot picture that is not kept (for previews of robots still being built). */
+    fun robotPreview(s: Species): Bitmap = buildRobot(s, 1).bitmap()
+
     fun drawRobot(g: Gfx, r: Robot, x: Int, y: Int, flip: Boolean = false) {
         g.image(robot(r.species, r.mark), x, y, flip)
         val sz = minOf(40, r.species.wclass.size + (r.mark - 1) * 3)

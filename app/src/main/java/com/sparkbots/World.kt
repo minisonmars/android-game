@@ -167,7 +167,7 @@ class World(val g: Game) {
             battleIntro()
             val b = BattleStep(BattleSetup(BattleKind.WILD, listOf(robot), scene))
             yield(b)
-            afterBattle(g, b.outcome)
+            afterBattle(g, b.outcome, listOf(robot), BattleKind.WILD)
         }
     }
 
@@ -283,7 +283,8 @@ suspend fun SequenceScope<Step>.battleIntro() {
 }
 
 /** What happens after any battle: back to the map, or back to the Repair Bay after losing. */
-suspend fun SequenceScope<Step>.afterBattle(g: Game, o: Outcome) {
+suspend fun SequenceScope<Step>.afterBattle(g: Game, o: Outcome, foes: List<Robot> = emptyList(), kind: BattleKind = BattleKind.LEGEND) {
+    if (o == Outcome.WIN) partDrop(g, foes, kind)
     if (o == Outcome.LOSE) {
         fadeOut()
         act {

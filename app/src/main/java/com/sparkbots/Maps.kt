@@ -122,7 +122,7 @@ suspend fun SequenceScope<Step>.fightRobots(g: Game, kind: BattleKind, name: Str
     battleIntro()
     val b = BattleStep(BattleSetup(kind, team, scene, name, o, winLine, prize))
     yield(b)
-    afterBattle(g, b.outcome)
+    afterBattle(g, b.outcome, team, kind)
     return b.outcome == Outcome.WIN
 }
 
@@ -132,7 +132,7 @@ object Maps {
         "route1" to "COPPER MEADOW", "sparkton" to "SPARKTON", "bay_spark" to "REPAIR BAY", "route2" to "FROSTPINE WOODS",
         "cave" to "CRYSTAL CAVE", "emberton" to "EMBERTON", "bay_ember" to "REPAIR BAY", "ridge" to "MAGMA RIDGE",
         "tower" to "VOLT TOWER", "hills" to "COPPER HILLS", "pass" to "FROSTPINE PASS", "flats" to "CINDER FLATS",
-        "arena_rivet" to "RIVET ARENA", "arena_spark" to "SPARKTON ARENA", "arena_ember" to "EMBERTON ARENA"
+        "customlab" to "CUSTOM LAB", "arena_rivet" to "RIVET ARENA", "arena_spark" to "SPARKTON ARENA", "arena_ember" to "EMBERTON ARENA"
     )
 
     fun build(g: Game, id: String): GameMap {
@@ -148,7 +148,7 @@ object Maps {
             "route1", "hills" -> Scene.MEADOW; else -> Scene.TOWN
         }
         val m = GameMap(id, NAMES[id] ?: id.uppercase(), song, scene, rows)
-        m.indoor = id in setOf("home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower", "arena_rivet", "arena_spark", "arena_ember")
+        m.indoor = id in setOf("customlab", "home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower", "arena_rivet", "arena_spark", "arena_ember")
         val b = MB(g, m)
         when (id) {
             "home" -> home(b)
@@ -165,6 +165,7 @@ object Maps {
             "ridge" -> ridge(b)
             "tower" -> tower(b)
             "hills" -> hills(b)
+            "customlab" -> { b.warp(4, 7, "sparkton", 13, 5); b.warp(5, 7, "sparkton", 13, 5); b.customLab() }
             "pass" -> pass(b)
             "flats" -> flats(b)
             "arena_rivet" -> { b.warp(4, 7, "rivet", 13, 16); b.warp(5, 7, "rivet", 14, 16); b.arena(1) }
@@ -198,6 +199,16 @@ object Maps {
 
     val ROWS: Map<String, List<String>> = mapOf(
         "arena_rivet" to ARENA, "arena_spark" to ARENA, "arena_ember" to ARENA,
+        "customlab" to listOf(
+            "IIIIIIIIII",
+            "kMMM__MMMk",
+            "__________",
+            "_m______m_",
+            "__________",
+            "__________",
+            "p________p",
+            "____ee____"
+        ),
         "hills" to listOf(
             "TTTTTTTTT==TTTTTTTTT",
             "T*.......==.......*T",
@@ -362,7 +373,7 @@ object Maps {
             "T..*.........*.....T",
             "T.UUUUU....RRRRR...T",
             "T.UUUUU....RRRRR...T",
-            "T.#wdw#....#wdw#...T",
+            "T.#wdw#....#wDw#...T",
             "T..................T",
             "T......QQQQQQ......T",
             "T......QQQQQQ......T",
@@ -650,6 +661,7 @@ object Maps {
         warp(9, 8, "bay_spark", 4, 6); warp(10, 8, "bay_spark", 5, 6)
         warp(19, 9, "route2", 1, 9); warp(19, 10, "route2", 1, 10)
         warp(9, 17, "hills", 9, 1); warp(10, 17, "hills", 10, 1)
+        warp(13, 4, "customlab", 4, 6)
         warp(14, 13, "arena_spark", 4, 6); warp(15, 13, "arena_spark", 5, 6)
         sign(2, 11, "SPARKTON. The town of a thousand sparks.")
         sign(13, 14, "EAST: FROSTPINE WOODS.")
@@ -657,6 +669,7 @@ object Maps {
         talker("sk2", 6, 14, Outfits.MAN, "Light robots dodge a lot of attacks. Heavy robots never dodge, but they hit like a steam train!", wander = true)
         talker("sk3", 4, 13, Outfits.LADY, "The ranger in Frostpine Woods only lets strong trainers cross the bridge.",
             "She says you have to beat the three mechanics in the woods first.")
+        talker("sk5", 17, 5, Outfits.TINKER, "The house with the red roof is the CUSTOM LAB. Bring robot parts from battles and Izzy builds you a brand new robot!")
         talker("sk4", 14, 5, Outfits.GIRL, "You can keep six robots with you. Any more go to the ROBOT DOCK in the Repair Bay.", wander = true)
     }
 

@@ -187,8 +187,8 @@ suspend fun SequenceScope<Step>.bagMenu(g: Game) {
 
 suspend fun SequenceScope<Step>.robodex(g: Game) {
     val p = g.player
-    val list = Dex.all
-    val pk = Picker("ROBODEX  ${p.owned.size}/${list.size}", { list.size }, rowH = 12, header = 17) { s, i, x, y, _ ->
+    val list = Dex.all + p.customs.map { Dex.get(it.id) }
+    val pk = Picker("ROBODEX  ${list.count { p.owned.contains(it.id) }}/${list.size}", { list.size }, rowH = 12, header = 17) { s, i, x, y, _ ->
         val sp = list[i]
         s.text(String.format("%02d", sp.id), x, y + 2, Pal.DARKGREY)
         when {

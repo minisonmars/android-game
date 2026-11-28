@@ -156,7 +156,9 @@ object Dex {
             "A legend said to carry a tiny sun in its chest.", legendary = true)
     )
     private val byId = all.associateBy { it.id }
-    fun get(id: Int): Species = byId[id] ?: all[0]
+    /** Robots built at the Custom Lab (ids from 100). Filled in when a save is loaded. */
+    val custom = HashMap<Int, Species>()
+    fun get(id: Int): Species = byId[id] ?: custom[id] ?: all[0]
     const val ZIPPIT = 1; const val EMBERBUG = 2; const val CHIRPO = 3; const val FLURRIX = 4
     const val GEARPUP = 5; const val MAGNIX = 6; const val VOLTBACK = 7; const val FROSTJAW = 8
     const val IRONHULK = 9; const val FURNOX = 10; const val BOOMBLOX = 11; const val LODESTOMP = 12
@@ -310,7 +312,16 @@ enum class Item(val label: String, val price: Int, val desc: String) {
 
 /** Everything that is saved. */
 class Player {
+    init { Dex.custom.clear() }
     var name = "SAM"
+    /** Robot parts for the Custom Lab: "speciesId:slot" -> how many. */
+    val parts = HashMap<String, Int>()
+    val customs = ArrayList<CustomSpec>()
+    fun addPart(sp: Int, slot: PartSlot) { val k = "$sp:${slot.ordinal}"; parts[k] = (parts[k] ?: 0) + 1 }
+    fun partsFor(slot: PartSlot) = parts.filter { it.value > 0 && it.key.endsWith(":${slot.ordinal}") }
+        .map { it.key.substringBefore(":").toInt() to it.value }.sortedBy { it.first }
+    fun usePart(sp: Int, slot: PartSlot) { val k = "$sp:${slot.ordinal}"; parts[k] = (parts[k] ?: 1) - 1; if (parts[k]!! <= 0) parts.remove(k) }
+    fun register(c: CustomSpec) { customs.add(c); Dex.custom[c.id] = c.species() }
     val team = ArrayList<Robot>()
     val dock = ArrayList<Robot>()
     val bag = IntArray(Item.values().size)
@@ -351,6 +362,8 @@ class Player {
         put("flags", JSONArray(flags.toList()))
         put("seen", JSONArray(seen.toList()))
         put("owned", JSONArray(owned.toList()))
+        put("parts", JSONObject(parts as Map<*, *>))
+        put("customs", JSONArray(customs.map { it.toJson() }))
     }
 
     companion object {
@@ -361,6 +374,8 @@ class Player {
             p.map = o.optString("map", "home"); p.x = o.optInt("x", 4); p.y = o.optInt("y", 4); p.dir = o.optInt("dir", 0)
             p.healMap = o.optString("healMap", "rivet"); p.healX = o.optInt("healX", 10); p.healY = o.optInt("healY", 8)
             p.steps = o.optLong("steps", 0); p.playFrames = o.optLong("time", 0)
+            o.optJSONArray("customs")?.let { a -> for (i in 0 until a.length()) p.register(CustomSpec.fromJson(a.getJSONObject(i))) }
+            o.optJSONObject("parts")?.let { j -> for (k in j.keys()) p.parts[k] = j.getInt(k) }
             o.optJSONArray("team")?.let { a -> for (i in 0 until a.length()) p.team.add(Robot.fromJson(a.getJSONObject(i))) }
             o.optJSONArray("dock")?.let { a -> for (i in 0 until a.length()) p.dock.add(Robot.fromJson(a.getJSONObject(i))) }
             o.optJSONArray("bag")?.let { a -> for (i in 0 until min(a.length(), p.bag.size)) p.bag[i] = a.getInt(i) }

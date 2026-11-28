@@ -8,7 +8,7 @@ object DevSpots {
     /** Safe places to arrive on each map. */
     val SPOTS = listOf(
         Triple("home", 7, 2), Triple("lab", 4, 6), Triple("rivet", 10, 7), Triple("route1", 10, 27),
-        Triple("hills", 10, 29), Triple("sparkton", 9, 12), Triple("route2", 2, 9), Triple("cave", 6, 9),
+        Triple("hills", 10, 29), Triple("sparkton", 9, 12), Triple("customlab", 4, 5), Triple("route2", 2, 9), Triple("cave", 6, 9),
         Triple("pass", 2, 7), Triple("emberton", 9, 12), Triple("flats", 10, 29), Triple("ridge", 9, 27), Triple("tower", 5, 10),
         Triple("arena_rivet", 4, 5), Triple("arena_spark", 4, 5), Triple("arena_ember", 4, 5)
     )
@@ -20,7 +20,7 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
     while (true) {
         val labels = listOf(
             "LEVEL UP ROBOT", "MAX UPGRADES", "REPAIR ALL", "+1000 BOLTS", "+10 OF EVERY ITEM",
-            "GET ANY ROBOT", "GO TO A PLACE", "SKIP TO A STAGE",
+            "GET ANY ROBOT", "GET 2 OF EVERY PART", "GO TO A PLACE", "SKIP TO A STAGE",
             "WILD ROBOTS: " + if (g.noWild) "OFF" else "ON",
             "DEV MODE OFF", "BACK"
         )
@@ -75,6 +75,10 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
                 say("${r.name} (L$lv) ${if (inTeam) "joined your team" else "went to the Robot Dock"}.")
             }
             6 -> {
+                for (sp in Dex.all) if (!sp.legendary) for (sl in PartSlot.values()) repeat(2) { p.addPart(sp.id, sl) }
+                g.audio.sfx(Sfx.CLICK); say("2 of every robot part added. Visit the Custom Lab in Sparkton.")
+            }
+            7 -> {
                 val spots = DevSpots.SPOTS
                 val pl = Picker("GO WHERE?", { spots.size }, rowH = 11, header = 17) { s, i, x, y, _ ->
                     s.text(Maps.NAMES[spots[i].first] ?: spots[i].first, x, y + 2)
@@ -87,7 +91,7 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
                 fadeIn()
                 return true
             }
-            7 -> {
+            8 -> {
                 val a = ask("Skip to which stage? Earlier tasks and bosses count as done.", "STAGE 2", "STAGE 3", "THE END", "CANCEL")
                 if (a == 3) continue
                 val flags = mutableListOf("met_prof", "starter", "gear_1", "gear_2", "gear_3", "got_gear_1", "got_gear_2", "got_gear_3",
@@ -100,8 +104,8 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
                 g.audio.sfx(Sfx.UP)
                 say("Done! Use GO TO A PLACE to jump ahead.")
             }
-            8 -> { g.noWild = !g.noWild; say(if (g.noWild) "Wild robots won't appear now." else "Wild robots are back.") }
-            9 -> { g.devMode = false; g.saveSettings(); say("Dev mode is off. Tap the bottom of the title screen 7 times to turn it back on."); return false }
+            9 -> { g.noWild = !g.noWild; say(if (g.noWild) "Wild robots won't appear now." else "Wild robots are back.") }
+            10 -> { g.devMode = false; g.saveSettings(); say("Dev mode is off. Tap the bottom of the title screen 7 times to turn it back on."); return false }
             else -> return false
         }
     }

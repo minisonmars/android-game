@@ -84,6 +84,19 @@ A 1; sleep 0.5; A 1; sleep 0.5; shot arena-ask
 A 1; sleep 0.5; shot arena-1
 A 3; sleep 2; shot arena-battle
 for i in $(seq 1 10); do A 3; sleep 0.5; done; shot arena-later
+# Custom Lab
+place customlab 4 3
+A 1; sleep 0.5; A 1; sleep 0.5; shot lab-ask
+A 1; sleep 0.5; shot lab-head
+D; shot lab-head2
+A 1; sleep 0.5; D; shot lab-body
+A 1; sleep 0.5; D; D; shot lab-arms
+A 1; sleep 0.5; D; shot lab-legs
+A 1; sleep 0.8; shot lab-name
+A 1; sleep 0.5; shot lab-confirm
+A 1; sleep 3; shot lab-built
+A 1; sleep 0.5; shot lab-built2
+key KEYCODE_M 1; A 1; sleep 0.5; shot lab-team
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt

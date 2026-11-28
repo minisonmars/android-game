@@ -108,6 +108,10 @@ class Game(val activity: MainActivity) {
             listOf("met_prof", "starter", "gate1", "gate2", "gate3", "badge_1", "badge_2").forEach { set(it) }
         }
         noWild = true
+        if (id == "customlab") player.apply {
+            bolts = 5000
+            for (sp in listOf(Dex.ZIPPIT, Dex.FURNOX, Dex.MAGNIX, Dex.CHIRPO)) for (sl in PartSlot.values()) addPart(sp, sl)
+        }
         act { it.world.enter(id, x.toInt(), y.toInt(), 1) }
     }
 
