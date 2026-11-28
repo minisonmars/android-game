@@ -86,7 +86,7 @@ A 3; sleep 2; shot arena-battle
 for i in $(seq 1 10); do A 3; sleep 0.5; done; shot arena-later
 # Custom Lab
 place customlab 4 3
-A 1; sleep 0.5; A 1; sleep 0.5; shot lab-ask
+A 1; sleep 0.5; A 1; sleep 0.5; A 1; sleep 0.5; shot lab-ask
 A 1; sleep 0.5; shot lab-head
 D; shot lab-head2
 A 1; sleep 0.5; D; shot lab-body
