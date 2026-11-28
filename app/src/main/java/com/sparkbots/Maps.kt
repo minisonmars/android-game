@@ -411,8 +411,9 @@ object Maps {
             }
         }
         talker("aide", 1, 5, Outfits.AIDE,
-            "AIDE: Type tip! HEAT melts FROST, FROST freezes SPARK, SPARK scrambles MAGNET...",
-            "AIDE: ...MAGNET catches IMPACT, IMPACT smashes SONIC, and SONIC shakes HEAT apart. Round and round!", wander = true)
+            "AIDE: Type tip! Every type is strong against two types and weak against two others.",
+            "AIDE: HEAT beats FROST and SPARK. FROST beats SPARK and MAGNET. SPARK beats MAGNET and IMPACT.",
+            "AIDE: MAGNET beats IMPACT and SONIC. IMPACT beats SONIC and HEAT. SONIC beats HEAT and FROST. Phew!", wander = true)
         for ((i, sp) in STARTERS.withIndex()) {
             onTile(6 + i, 2) {
                 val s = Dex.get(sp)

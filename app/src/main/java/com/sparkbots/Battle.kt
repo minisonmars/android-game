@@ -146,10 +146,10 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
         val slot = 152 / maxOf(n, 1)
         for ((i, r) in enemies.withIndex()) {
             val cx = 4 + slot * i + slot / 2
-            s.imageScaled(Art.robot(r.species), cx - 12, 15, 24, 24)
-            s.image(Art.typeIcon(r.species.type), cx - 13, 41)
-            s.text("L${r.level}", cx - 2, 42)
-            s.textCentre(r.species.wclass.label.take(1) + " " + r.species.type.label.take(3), cx, 50, Pal.DARKGREY)
+            s.imageScaled(Art.robot(r.species, r.mark), cx - 11, 15, 22, 22)
+            s.image(Art.typeIcon(r.species.type), cx - 13, 37)
+            s.text("L${r.level}", cx - 2, 38)
+            s.textCentre(r.species.wclass.label.take(1) + " " + r.species.type.label.take(3), cx, 47, Pal.DARKGREY)
         }
     }
 
@@ -176,11 +176,11 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             yield(m)
             when (m.answer) {
                 0 -> {
-                    if (me.moves.all { it.pp <= 0 }) return Act.Fight(-1)
+                    if (me.allMoves().all { it.pp <= 0 }) return Act.Fight(-1)
                     val mm = MoveMenu(me, foe)
                     yield(mm)
                     if (mm.answer < 0) continue
-                    if (me.moves[mm.answer].pp <= 0) { say("No power left for that move!"); continue }
+                    if (me.allMoves()[mm.answer].pp <= 0) { say("No power left for that move!"); continue }
                     return Act.Fight(mm.answer)
                 }
                 1 -> {
@@ -260,8 +260,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
             }
             is Act.Fight -> {
                 val mine = act.slot
-                val myMove = if (mine >= 0) me.moves[mine].move else TIRED
-                val foeMove = if (foeSlot >= 0) foe.moves[foeSlot].move else TIRED
+                val myMove = if (mine >= 0) me.allMoves()[mine].move else TIRED
+                val foeMove = if (foeSlot >= 0) foe.allMoves()[foeSlot].move else TIRED
                 val iGoFirst = when {
                     myMove.kind == MoveKind.QUICK && foeMove.kind != MoveKind.QUICK -> true
                     foeMove.kind == MoveKind.QUICK && myMove.kind != MoveKind.QUICK -> false
@@ -281,11 +281,11 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
 
     private fun chooseFoeMove(): Int {
         val r = foe
-        val ok = r.moves.indices.filter { r.moves[it].pp > 0 }
+        val ok = r.allMoves().indices.filter { r.allMoves()[it].pp > 0 }
         if (ok.isEmpty()) return -1
         val target = me
         if (r.hp < r.maxHp * 0.35f && chance(0.5f)) {
-            val rep = ok.firstOrNull { r.moves[it].move.kind == MoveKind.REPAIR }
+            val rep = ok.firstOrNull { r.allMoves()[it].move.kind == MoveKind.REPAIR }
             if (rep != null) return rep
         }
         val smart = when (setup.kind) { BattleKind.WILD -> 0.4f; BattleKind.TRAINER -> 0.65f; else -> 0.8f }
@@ -293,7 +293,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
         var best = ok[0]
         var bestScore = -1f
         for (i in ok) {
-            val m = r.moves[i].move
+            val m = r.allMoves()[i].move
             val score = when (m.kind) {
                 MoveKind.HIT, MoveKind.QUICK -> m.power * m.type.against(target.species.type) *
                     (if (m.type == r.species.type) 1.25f else 1f) * m.accuracy / 100f
@@ -313,8 +313,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
         val uSt = if (mine) pSt else eSt
         val tSt = if (mine) eSt else pSt
         if (user.fainted) return 0
-        val move = if (slot >= 0) user.moves[slot].move else TIRED
-        if (slot >= 0) user.moves[slot].pp--
+        val move = if (slot >= 0) user.allMoves()[slot].move else TIRED
+        if (slot >= 0) user.allMoves()[slot].pp--
         val who = if (mine) user.name else (if (isWild) "Wild ${user.name}" else "${setup.trainer}'s ${user.name}")
         say("$who used ${move.name}!")
 
@@ -512,7 +512,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
         giveXpFriend()
         val r = Robot.fromJson(f.toJson())
         r.hp = max(1, r.hp)
-        for (s in r.moves) s.pp = s.move.pp
+        for (s in r.allMoves()) s.pp = s.move.pp
         val inTeam = p.add(r)
         say(if (inTeam) "${r.name} joined your team!" else "Your team is full, so ${r.name} went to the Robot Dock at the Repair Bay.")
         step.outcome = Outcome.BEFRIEND
@@ -549,8 +549,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
 
         // Enemy
         if (eShown && (eFlash == 0 || (eFlash / 3) % 2 == 0)) {
-            val b = Art.robot(foe.species)
-            if (eScale >= 1f) s.image(b, 110 + eDx + sx, 8 + eDy)
+            val b = Art.robot(foe.species, foe.mark)
+            if (eScale >= 1f) Art.drawRobot(s, foe, 110 + eDx + sx, 8 + eDy)
             else if (eScale > 0f) {
                 val w = (40 * eScale).toInt().coerceAtLeast(1)
                 s.imageScaled(b, 130 - w / 2 + sx, 48 - w, w, w)
@@ -562,7 +562,7 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) {
         chip?.let { (cx, cy) -> s.image(Art.itemBall, cx - 8, cy - 8) }
         // Player robot (facing the other way)
         if (pShown && (pFlash == 0 || (pFlash / 3) % 2 == 0)) {
-            s.image(Art.robot(me.species), 14 + pDx + sx, 54 + pDy, flip = true)
+            Art.drawRobot(s, me, 14 + pDx + sx, 54 + pDy, flip = true)
         }
         // Effects
         val t = fx
@@ -672,30 +672,41 @@ class ActionMenu(val name: String) : Step() {
     }
 }
 
-/** The list of moves with details of the one under the cursor. */
+/** The list of moves (and gadget moves) with details of the one under the cursor. */
 class MoveMenu(val r: Robot, val foe: Robot) : Step() {
     var answer = -1
     companion object { var last = 0 }
     private var c = 0
-    override fun begin(g: Game) { c = last.coerceIn(0, r.moves.size - 1); answer = -1 }
+    private var top = 0
+    private val list get() = r.allMoves()
+    override fun begin(g: Game) { c = last.coerceIn(0, list.size - 1); answer = -1 }
     override fun update(g: Game) {
         val i = g.input
-        val n = r.moves.size
+        val n = list.size
         if (i.repeat(Btn.UP)) { c = (c + n - 1) % n; g.audio.sfx(Sfx.BLIP) }
         if (i.repeat(Btn.DOWN)) { c = (c + 1) % n; g.audio.sfx(Sfx.BLIP) }
-        val tap = g.tapIn(0, 99, 100, n * 10, 10)
-        if (tap >= 0) { c = tap; answer = tap; last = tap; g.audio.sfx(Sfx.SELECT); done = true; return }
+        if (c < top) top = c
+        if (c >= top + 4) top = c - 3
+        val tap = g.tapIn(0, 99, 100, minOf(4, n - top) * 10, 10)
+        if (tap >= 0) { c = top + tap; answer = c; last = c; g.audio.sfx(Sfx.SELECT); done = true; return }
         if (i.pressed(Btn.A)) { answer = c; last = c; g.audio.sfx(Sfx.SELECT); done = true }
         if (i.pressed(Btn.B)) { answer = -1; g.audio.sfx(Sfx.BLIP); done = true }
     }
     override fun draw(g: Game, s: Gfx) {
+        val l = list
         s.box(0, 96, 100, 48)
-        for ((k, m) in r.moves.withIndex()) {
-            if (k == c) s.cursor(6, 101 + k * 10)
-            s.text(m.move.name, 13, 101 + k * 10, if (m.pp > 0) Pal.INK else Pal.GREY)
+        for (k in 0 until 4) {
+            val idx = top + k
+            if (idx >= l.size) break
+            val m = l[idx]
+            if (idx == c) s.cursor(6, 101 + k * 10)
+            val gadget = idx >= r.moves.size
+            s.text(m.move.name, 13, 101 + k * 10, if (m.pp <= 0) Pal.GREY else if (gadget) Pal.BLUE else Pal.INK)
         }
+        if (top > 0) s.rect(92, 99, 5, 1, Pal.RED)
+        if (top + 4 < l.size) s.moreArrow(92, 138)
         s.box(98, 96, 62, 48)
-        val m = r.moves[c]
+        val m = l[c]
         s.image(Art.typeIcon(m.move.type), 104, 100)
         s.text(m.move.type.label, 115, 101)
         s.text("PP ${m.pp}/${m.move.pp}", 104, 111)

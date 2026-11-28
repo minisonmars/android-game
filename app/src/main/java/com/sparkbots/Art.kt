@@ -422,7 +422,41 @@ object Art {
     private val robotCache = HashMap<Int, Bitmap>()
 
     /** A robot picture, 40 x 40 pixels, built from its parts list. */
-    fun robot(s: Species): Bitmap = robotCache.getOrPut(s.id) { buildRobot(s).bitmap() }
+    fun robot(s: Species, mark: Int = 1): Bitmap = robotCache.getOrPut(s.id * 10 + mark) { buildRobot(s, mark).bitmap() }
+
+    /** A robot as it really looks: its V2/V3 form plus any gadgets fitted. */
+    fun drawRobot(g: Gfx, r: Robot, x: Int, y: Int, flip: Boolean = false) {
+        g.image(robot(r.species, r.mark), x, y, flip)
+        val sz = minOf(40, r.species.wclass.size + (r.mark - 1) * 3)
+        for ((i, gear) in r.gear.withIndex()) {
+            var gx = when (i) { 0 -> 20 + (sz * 0.38f).toInt(); 1 -> 20 - (sz * 0.38f).toInt() - 10; else -> 15 }
+            val gy = if (i < 2) 40 - (sz * 0.62f).toInt() - 5 else 40 - sz - 6
+            if (flip) gx = 40 - gx - 10
+            g.image(gadgetIcon(gear.first.icon), x + gx, y + gy, flip = (i == 1) != flip)
+        }
+    }
+
+    /** Small pictures of gadgets, 10 x 10. */
+    fun gadgetIcon(icon: Int): Bitmap = cache.getOrPut("gad$icon") {
+        val p = Pix(10, 10)
+        when (icon) {
+            0 -> { for (k in 0 until 7) p.rect(2 + k, 6 - k, 2, 2, Pal.LIGHTGREY); p.set(8, 0, Pal.WHITE); p.rect(1, 6, 3, 3, Pal.BROWN); p.rect(0, 6, 5, 1, Pal.GOLD) }
+            1 -> { p.ellipse(5f, 5f, 4f, 4f, Pal.RED); p.rect(1, 7, 3, 3, Pal.WHITE); p.set(3, 3, Pal.PINK) }
+            2 -> { p.rect(0, 3, 8, 4, Pal.PINK); p.rect(8, 4, 2, 2, Pal.WHITE); p.rect(2, 7, 2, 3, Pal.PURPLE) }
+            3 -> { p.rect(0, 3, 9, 3, Pal.GREY); p.rect(9, 3, 1, 3, Pal.YELLOW); p.rect(1, 6, 3, 3, Pal.DARKGREY); p.rect(3, 2, 2, 1, Pal.RED) }
+            4 -> { p.rect(4, 2, 2, 8, Pal.BROWN); p.rect(1, 0, 8, 3, Pal.SKY); p.rect(1, 3, 2, 2, Pal.SKY) }
+            5 -> { p.rect(0, 3, 7, 4, Pal.DARKGREEN); p.ellipse(8f, 5f, 2f, 2.5f, Pal.LIME); p.rect(2, 7, 2, 3, Pal.DARKGREEN) }
+            6 -> { p.rect(1, 0, 8, 6, Pal.BLUE); p.rect(2, 6, 6, 2, Pal.BLUE); p.rect(3, 8, 4, 1, Pal.BLUE); p.rect(4, 2, 2, 4, Pal.YELLOW) }
+            7 -> { p.rect(0, 3, 6, 4, Pal.GREY); p.rect(6, 4, 1, 2, Pal.DARKGREY); p.rect(7, 3, 3, 4, Pal.ORANGE); p.set(9, 4, Pal.YELLOW); p.rect(1, 7, 3, 3, Pal.RED) }
+            8 -> { p.rect(0, 2, 8, 5, Pal.DARKGREEN); p.rect(8, 3, 2, 3, Pal.RED); p.rect(1, 3, 6, 1, Pal.GREEN); p.rect(2, 7, 2, 3, Pal.DARKGREY) }
+            9 -> { p.rect(4, 3, 2, 7, Pal.BROWN); p.rect(0, 0, 10, 4, Pal.GREY); p.rect(0, 0, 10, 1, Pal.LIGHTGREY) }
+            10 -> { p.rect(0, 5, 4, 1, Pal.DARKGREY); p.ellipse(6.5f, 5f, 3f, 3f, Pal.PURPLE); p.set(6, 1, Pal.GREY); p.set(9, 5, Pal.GREY); p.set(6, 9, Pal.GREY) }
+            11 -> { p.rect(1, 0, 8, 10, Pal.INK); p.ellipse(5f, 6f, 3f, 3f, Pal.GREY); p.ellipse(5f, 2f, 1.5f, 1.2f, Pal.GREY) }
+            else -> { p.rect(1, 0, 3, 5, Pal.GREY); p.rect(6, 0, 3, 5, Pal.GREY); p.rect(1, 5, 3, 4, Pal.ORANGE); p.rect(6, 5, 3, 4, Pal.ORANGE); p.set(2, 8, Pal.YELLOW); p.set(7, 8, Pal.YELLOW) }
+        }
+        p.outline()
+        p.bitmap()
+    }
 
     fun silhouette(s: Species): Bitmap = robotCache.getOrPut(-s.id) {
         val p = buildRobot(s)
@@ -430,9 +464,9 @@ object Art {
         p.bitmap()
     }
 
-    private fun buildRobot(s: Species): Pix {
+    private fun buildRobot(s: Species, mark: Int = 1): Pix {
         val L = s.look
-        val size = s.wclass.size
+        val size = minOf(40, s.wclass.size + (mark - 1) * 3)
         val p = Pix(40, 40)
         val scale = size / 40f
         val cx = 20f
@@ -608,7 +642,19 @@ object Art {
             p.set((cx + mw / 2f).toInt(), mouthY - 1, Pal.INK)
         }
 
+        // V2: gold trim and shoulder pads. V3: a crest and a glowing outline too.
+        if (mark >= 2) {
+            p.rect(left.toInt(), (bodyBottom - 2).toInt(), bw.toInt(), 2, Pal.GOLD)
+            p.rect((left - 2).toInt(), bodyTop.toInt(), 4, 3, Pal.GOLD)
+            p.rect((left + bw - 2).toInt(), bodyTop.toInt(), 4, 3, Pal.GOLD)
+        }
+        if (mark >= 3) {
+            val cy = (bodyTop + bh * 0.3f).toInt()
+            p.set(cx.toInt() - 2, cy, Pal.GOLD); p.set(cx.toInt() - 1, cy + 1, Pal.GOLD); p.set(cx.toInt(), cy + 2, Pal.GOLD)
+            p.set(cx.toInt() + 1, cy + 1, Pal.GOLD); p.set(cx.toInt() + 2, cy, Pal.GOLD)
+        }
         p.outline()
+        if (mark >= 3) p.outline(s.type.colour)
         return p
     }
 

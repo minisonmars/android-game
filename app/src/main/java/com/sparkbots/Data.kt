@@ -7,9 +7,10 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /**
- * Power types. Each one is strong against the next in the circle and weak against the one before:
- * HEAT melts FROST, FROST freezes SPARK circuits, SPARK scrambles MAGNET, MAGNET catches IMPACT,
- * IMPACT smashes SONIC speakers, SONIC shakes HEAT engines apart. A type also resists itself.
+ * Power types, in a circle. Each one is strong against the next two and weak against the two before:
+ * HEAT melts FROST and overloads SPARK. FROST freezes SPARK circuits and makes MAGNETS brittle.
+ * SPARK scrambles MAGNETS and zaps IMPACT fists. MAGNET catches IMPACT and pulls SONIC speakers apart.
+ * IMPACT smashes SONIC speakers and stamps out HEAT. SONIC shakes HEAT engines apart and shatters FROST.
  */
 enum class PType(val label: String, val colour: Int, val dark: Int) {
     HEAT("HEAT", Pal.ORANGE, Pal.DARKRED),
@@ -19,13 +20,17 @@ enum class PType(val label: String, val colour: Int, val dark: Int) {
     IMPACT("IMPACT", Pal.LIGHTGREY, Pal.DARKGREY),
     SONIC("SONIC", Pal.PINK, Pal.PURPLE);
 
-    val beats: PType get() = values()[(ordinal + 1) % values().size]
+    private fun step(target: PType) = (target.ordinal - ordinal + 6) % 6
+
+    /** The two types this type hits extra hard. */
+    val strongVs: List<PType> get() = values().filter { step(it) == 1 || step(it) == 2 }
+    /** The two types that hit this type extra hard. */
+    val weakTo: List<PType> get() = values().filter { it.step(this) == 1 || it.step(this) == 2 }
 
     /** Damage multiplier when a move of this type hits a robot of type [target]. */
-    fun against(target: PType): Float = when {
-        beats == target -> 2f
-        target == this -> 0.5f
-        target.beats == this -> 0.5f
+    fun against(target: PType): Float = when (step(target)) {
+        1, 2 -> 2f
+        4, 5 -> 0.5f
         else -> 1f
     }
 }
@@ -83,7 +88,7 @@ object Moves {
         Move("aurora", "AURORA RAY", PType.FROST, 110, 90, 8, desc = "A dazzling ray of light."),
         Move("solar", "SOLAR FLARE", PType.HEAT, 110, 90, 8, desc = "As bright as the sun.")
     )
-    private val byId = all.associateBy { it.id }
+    private val byId by lazy { (all + Gadgets.all.map { it.move }).associateBy { it.id } }
     fun get(id: String): Move = byId[id] ?: all[0]
 }
 
@@ -169,6 +174,10 @@ class Robot(val species: Species, var level: Int) {
     var xp: Int = xpFor(level)
     val upgrades = IntArray(4)
     val moves = ArrayList<MoveSlot>()
+    /** Fitted gadgets, each with its own move. */
+    val gear = ArrayList<Pair<Gadget, MoveSlot>>()
+    /** 1 = original, 2 = V2, 3 = V3. */
+    var mark = 1
     var hp: Int = 0
 
     init {
@@ -176,12 +185,21 @@ class Robot(val species: Species, var level: Int) {
         hp = maxHp
     }
 
-    val name get() = nick
+    val name get() = if (mark > 1) "$nick V$mark" else nick
+
+    private val markMul get() = when (mark) { 2 -> 1.12f; 3 -> 1.25f; else -> 1f }
+    fun gadgetBonus(s: Stat) = gear.filter { it.first.stat == s }.sumOf { it.first.bonus }
+    val slots get() = species.wclass.ordinal + 1 + (if (mark >= 3) 1 else 0)
 
     private fun calc(base: Int, s: Stat) =
-        (2 * base * level) / 100 + 5 + upgrades[s.ordinal] * (2 + level / 8)
+        ((2 * base * level) / 100 * markMul).toInt() + 5 + upgrades[s.ordinal] * (2 + level / 8) + gadgetBonus(s)
 
-    val maxHp get() = (2 * species.hp * level) / 100 + level + 12 + upgrades[0] * (3 + level / 5)
+    val maxHp get() = ((2 * species.hp * level) / 100 * markMul).toInt() + level + 12 + upgrades[0] * (3 + level / 5) + gadgetBonus(Stat.HP)
+
+    /** Learned moves plus gadget moves. */
+    fun allMoves(): List<MoveSlot> = moves + gear.map { it.second }
+
+    fun fit(g: Gadget) { gear.add(g to MoveSlot(g.move, g.move.pp)) }
     val atk get() = calc(species.atk, Stat.ATK)
     val def get() = calc(species.def, Stat.DEF)
     val spd get() = calc(species.spd, Stat.SPD)
@@ -196,7 +214,7 @@ class Robot(val species: Species, var level: Int) {
 
     fun heal() {
         hp = maxHp
-        for (s in moves) s.pp = s.move.pp
+        for (s in allMoves()) s.pp = s.move.pp
     }
 
     fun xpNeeded() = xpFor(level + 1)
@@ -208,6 +226,8 @@ class Robot(val species: Species, var level: Int) {
         put("s", species.id); put("lv", level); put("xp", xp); put("hp", hp); put("nick", nick)
         put("up", JSONArray(upgrades.toList()))
         put("mv", JSONArray(moves.map { JSONObject().put("id", it.move.id).put("pp", it.pp) }))
+        put("mark", mark)
+        put("gad", JSONArray(gear.map { JSONObject().put("id", it.first.id).put("pp", it.second.pp) }))
     }
 
     companion object {
@@ -228,10 +248,54 @@ class Robot(val species: Species, var level: Int) {
                     r.moves.add(MoveSlot(Moves.get(m.getString("id")), m.getInt("pp")))
                 }
             }
+            r.mark = o.optInt("mark", 1).coerceIn(1, 3)
+            val gad = o.optJSONArray("gad")
+            if (gad != null) for (i in 0 until gad.length()) {
+                val j = gad.getJSONObject(i)
+                val gd = Gadgets.get(j.getString("id")) ?: continue
+                r.gear.add(gd to MoveSlot(gd.move, j.optInt("pp", gd.move.pp)))
+            }
             r.hp = o.optInt("hp", r.maxHp).coerceIn(0, r.maxHp)
             return r
         }
     }
+}
+
+/** Gadgets fitted at a Workshop. Each adds a move and a stat boost. [tier]: 1 Rivet, 2 Sparkton, 3 Emberton. */
+class Gadget(val id: String, val name: String, val price: Int, val tier: Int, val move: Move, val stat: Stat, val bonus: Int,
+             val melee: Boolean, val icon: Int, val desc: String)
+
+object Gadgets {
+    val all = listOf(
+        Gadget("sword", "ROBO SWORD", 250, 1, Move("g_sword", "SABRE SLASH", PType.IMPACT, 70, 95, 15, desc = "A swish of a foam-edged sword."),
+            Stat.SPD, 4, true, 0, "A light sword. Adds SABRE SLASH and +SPEED."),
+        Gadget("gloves", "ROCKET GLOVES", 200, 1, Move("g_gloves", "ROCKET PUNCH", PType.IMPACT, 45, 100, 20, MoveKind.QUICK, "A fist on a spring. Goes first."),
+            Stat.ATK, 3, true, 1, "Springy fists. Adds ROCKET PUNCH, which always goes first."),
+        Gadget("foam", "FOAM BLASTER", 250, 1, Move("g_foam", "FOAM BLAST", PType.SONIC, 65, 95, 15, desc = "A noisy blast of bubbly foam."),
+            Stat.ATK, 3, false, 2, "Shoots fizzy foam. Adds FOAM BLAST (SONIC) and +POWER."),
+        Gadget("laser", "LASER CANNON", 600, 2, Move("g_laser", "LASER BEAM", PType.SPARK, 85, 90, 10, desc = "A dazzling beam of light."),
+            Stat.ATK, 5, false, 3, "Pew pew! Adds LASER BEAM (SPARK) and +POWER."),
+        Gadget("iceaxe", "ICE AXE", 500, 2, Move("g_iceaxe", "FROST CHOP", PType.FROST, 80, 95, 10, desc = "A frosty chop."),
+            Stat.ATK, 4, true, 4, "A chilly axe. Adds FROST CHOP and +POWER."),
+        Gadget("goo", "GOO BLASTER", 500, 2, Move("g_goo", "GOO SPLAT", PType.MAGNET, 70, 95, 15, desc = "Sticky magnetic goo. Yuck!"),
+            Stat.DEF, 4, false, 5, "Splats sticky goo. Adds GOO SPLAT (MAGNET) and +ARMOUR."),
+        Gadget("shield", "ROBO SHIELD", 400, 2, Move("g_shield", "SHIELD UP", PType.IMPACT, 0, 100, 10, MoveKind.RAISE_DEF, "Hides behind the shield."),
+            Stat.DEF, 8, true, 6, "A big shiny shield. Adds SHIELD UP and lots of ARMOUR."),
+        Gadget("flamer", "FLAMETHROWER", 900, 3, Move("g_flamer", "FLAME SPRAY", PType.HEAT, 90, 85, 10, desc = "Whoosh! A spray of cartoon flames."),
+            Stat.ATK, 6, false, 7, "Toasty! Adds FLAME SPRAY (HEAT) and +POWER."),
+        Gadget("rockets", "ROCKET LAUNCHER", 1000, 3, Move("g_rockets", "FOAM ROCKETS", PType.IMPACT, 100, 80, 8, desc = "A salvo of squishy foam rockets."),
+            Stat.ATK, 6, false, 8, "Fires foam rockets. Adds FOAM ROCKETS, a huge hit."),
+        Gadget("hammer", "MEGA HAMMER", 900, 3, Move("g_hammer", "HAMMER BONK", PType.IMPACT, 95, 85, 8, desc = "BONK!"),
+            Stat.HP, 10, true, 9, "A very big hammer. Adds HAMMER BONK and +CORE."),
+        Gadget("mace", "MAGNA MACE", 900, 3, Move("g_mace", "MAGNA MACE", PType.MAGNET, 90, 85, 10, desc = "A spiky magnetic ball on a chain."),
+            Stat.ATK, 5, true, 10, "Swings a magnet ball. Adds MAGNA MACE (MAGNET) and +POWER."),
+        Gadget("bass", "BASS CANNON", 900, 3, Move("g_bass", "BASS DROP", PType.SONIC, 90, 85, 10, desc = "The bass drops. So does the foe."),
+            Stat.ATK, 5, false, 11, "A huge speaker. Adds BASS DROP (SONIC) and +POWER."),
+        Gadget("jets", "JET BOOSTERS", 700, 3, Move("g_jets", "JET DASH", PType.HEAT, 50, 100, 15, MoveKind.QUICK, "Zooms in first."),
+            Stat.SPD, 10, false, 12, "Rocket boots! Adds JET DASH, which goes first, and lots of SPEED.")
+    )
+    private val byId = all.associateBy { it.id }
+    fun get(id: String) = byId[id]
 }
 
 enum class Item(val label: String, val price: Int, val desc: String) {
@@ -239,7 +303,9 @@ enum class Item(val label: String, val price: Int, val desc: String) {
     BIGKIT("BIG REPAIR KIT", 120, "Repairs 100 HP."),
     JUMP("JUMP STARTER", 200, "Wakes up a powered-down robot with half HP."),
     CHIP("LINK CHIP", 80, "Offer it to a tired wild robot to make friends."),
-    SUPERCHIP("SUPER CHIP", 200, "A better Link Chip. Makes friends more easily.")
+    SUPERCHIP("SUPER CHIP", 200, "A better Link Chip. Makes friends more easily."),
+    V2KIT("V2 KIT", 500, "Turns a level 12+ robot into its V2 form at a Workshop."),
+    V3KIT("V3 KIT", 1500, "Turns a level 22+ V2 robot into its V3 form at a Workshop.")
 }
 
 /** Everything that is saved. */

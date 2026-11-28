@@ -5,7 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
-- (nothing yet)
+- Gadgets at the Workshop: swords, rocket gloves, foam blasters, laser cannons, ice axes, goo blasters, shields, flamethrowers, rocket launchers, mega hammers, magna maces, bass cannons and jet boosters. Each adds a move and a stat boost, and shows on the robot. Light robots carry 1, middle 2, heavy 3. Bigger gadgets in later towns
+- V2 and V3 rebuilds: buy a V2 KIT (level 12+) or V3 KIT (level 22+) in the Shop and Mac at the Workshop builds a bigger, shinier body with better stats. V3 gets an extra gadget slot
+- Power types now have 2 strengths and 2 weaknesses each (see the Robodex)
+- The move list scrolls when a robot knows lots of moves
 
 ## v0.1.8
 
