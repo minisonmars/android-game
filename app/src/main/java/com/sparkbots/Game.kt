@@ -72,7 +72,11 @@ class Game(val activity: MainActivity) {
         when (activity.intent?.getStringExtra("smoke")) {
             "battle" -> this.run { smokeBattle() }
             "workshop" -> this.run { smokeWorkshop() }
-            else -> this.run { titleScreen() }
+            "evolve" -> this.run { smokeWorkshop(evolve = true) }
+            else -> {
+                val smoke = activity.intent?.getStringExtra("smoke") ?: ""
+                if (smoke.startsWith("map:")) this.run { smokeMap(smoke) } else this.run { titleScreen() }
+            }
         }
     }
 
@@ -96,7 +100,18 @@ class Game(val activity: MainActivity) {
     }
 
     /** Only for the automatic emulator test: the Emberton Workshop with plenty of bolts and kits. */
-    private suspend fun SequenceScope<Step>.smokeWorkshop() {
+    private suspend fun SequenceScope<Step>.smokeMap(spec: String) {
+        testMode = true
+        val (_, id, x, y) = spec.split(":")
+        player = Player().apply {
+            add(Robot(Dex.get(Dex.IRONHULK), 30)); add(Robot(Dex.get(Dex.ZIPPIT), 30)); add(Robot(Dex.get(Dex.FURNOX), 30))
+            listOf("met_prof", "starter", "gate1", "gate2", "gate3", "badge_1", "badge_2").forEach { set(it) }
+        }
+        noWild = true
+        act { it.world.enter(id, x.toInt(), y.toInt(), 1) }
+    }
+
+    private suspend fun SequenceScope<Step>.smokeWorkshop(evolve: Boolean = false) {
         testMode = true
         player = Player().apply {
             add(Robot(Dex.get(Dex.IRONHULK), 25)); add(Robot(Dex.get(Dex.ZIPPIT), 12))
@@ -104,7 +119,7 @@ class Game(val activity: MainActivity) {
         }
         act { it.world.enter("bay_ember", 8, 4, 1) }
         wait(30)
-        workshop(this@Game)
+        if (evolve) evolveMenu(this@Game) else workshop(this@Game)
         say("Test workshop finished")
     }
 

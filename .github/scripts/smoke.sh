@@ -59,15 +59,31 @@ A 1; sleep 0.5; shot ws-buy        # empty slot -> shop
 D; D; D; D; D; D; D; shot ws-buy-flamer
 A 1; sleep 0.5; shot ws-confirm
 A 1; sleep 0.5; shot ws-fitted
-A 2; D; A 1; sleep 0.5; D; D; D; D; D; D; D; D; A 1; A 1; A 2; sleep 0.5; shot ws-two
-B; B; sleep 0.5; shot ws-back
-D; D; A 1; A 1; sleep 0.5; shot ws-evo-team
-A 1; sleep 0.5; shot ws-evo-ask
-A 1; A 1; sleep 1.5; shot ws-evo-1
-sleep 1; shot ws-evo-2
-sleep 2; shot ws-evo-3
-sleep 3; shot ws-evo-done
-A 2; sleep 1; shot ws-after
+B; B; B; sleep 0.5
+# V2 rebuild
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke evolve
+sleep 4
+A 1; sleep 0.5; shot evo-team
+A 1; sleep 0.5; shot evo-ask
+A 1; sleep 0.5; A 1; sleep 1.2; shot evo-1
+sleep 0.8; shot evo-2
+sleep 1; shot evo-3
+sleep 3; shot evo-done
+A 2; sleep 1; shot evo-after
+# The new places
+place() { adb shell am force-stop com.sparkbots; adb shell am start -n com.sparkbots/.MainActivity --es smoke "map:$1:$2:$3"; sleep 4; shot "map-$1"; }
+place hills 10 29; go up 6; sleep 1; shot hills-2
+place pass 2 7; go right 6; sleep 1; shot pass-2
+place flats 10 29; go up 8; sleep 1; shot flats-2
+place rivet 13 16
+place sparkton 14 14
+place arena_rivet 4 4
+go up 1; A 1; sleep 0.5; shot arena-hello
+A 1; sleep 0.5; A 1; sleep 0.5; shot arena-ask
+A 1; sleep 0.5; shot arena-1
+A 3; sleep 2; shot arena-battle
+for i in $(seq 1 10); do A 3; sleep 0.5; done; shot arena-later
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt
