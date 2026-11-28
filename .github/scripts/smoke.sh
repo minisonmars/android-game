@@ -3,6 +3,7 @@
 set -u
 mkdir -p shots
 adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am start -n com.sparkbots/.MainActivity
 sleep 8

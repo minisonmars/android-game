@@ -3,6 +3,9 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - ".github/workflows/smoke.yml"
+      - ".github/scripts/smoke.sh"
   workflow_dispatch:
 
 permissions:
