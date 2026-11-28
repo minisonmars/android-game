@@ -46,6 +46,28 @@ adb shell am start -n com.sparkbots/.MainActivity --es smoke battle
 sleep 4
 for i in $(seq 1 8); do A 1; sleep 0.5; shot "tb-$i"; done
 for i in $(seq 1 12); do A 2; sleep 0.8; shot "tb2-$i"; done
+# The Workshop: gadgets and a V2 rebuild
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke workshop
+sleep 4
+B() { key KEYCODE_X 0.6; }
+D() { key KEYCODE_DPAD_DOWN 0.4; }
+A 2; shot ws-menu
+D; A 1; sleep 0.5; shot ws-team    # GADGETS
+A 1; sleep 0.5; shot ws-slots      # IRONHULK
+A 1; sleep 0.5; shot ws-buy        # empty slot -> shop
+D; D; D; D; D; D; D; shot ws-buy-flamer
+A 1; sleep 0.5; shot ws-confirm
+A 1; sleep 0.5; shot ws-fitted
+A 2; D; A 1; sleep 0.5; D; D; D; D; D; D; D; D; A 1; A 1; A 2; sleep 0.5; shot ws-two
+B; B; sleep 0.5; shot ws-back
+D; D; A 1; A 1; sleep 0.5; shot ws-evo-team
+A 1; sleep 0.5; shot ws-evo-ask
+A 1; A 1; sleep 1.5; shot ws-evo-1
+sleep 1; shot ws-evo-2
+sleep 2; shot ws-evo-3
+sleep 3; shot ws-evo-done
+A 2; sleep 1; shot ws-after
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt

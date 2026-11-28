@@ -69,7 +69,11 @@ class Game(val activity: MainActivity) {
         audio.soundOn = prefs.getBoolean("sound", true)
         fastText = prefs.getBoolean("fastText", false)
         devMode = prefs.getBoolean("dev", false)
-        if (activity.intent?.getStringExtra("smoke") == "battle") this.run { smokeBattle() } else this.run { titleScreen() }
+        when (activity.intent?.getStringExtra("smoke")) {
+            "battle" -> this.run { smokeBattle() }
+            "workshop" -> this.run { smokeWorkshop() }
+            else -> this.run { titleScreen() }
+        }
     }
 
     /** Only for the automatic emulator test: a quick battle with a made-up team that is never saved. */
@@ -79,7 +83,8 @@ class Game(val activity: MainActivity) {
     private suspend fun SequenceScope<Step>.smokeBattle() {
         testMode = true
         player = Player().apply {
-            add(Robot(Dex.get(Dex.ZIPPIT), 12)); add(Robot(Dex.get(Dex.FURNOX), 11))
+            add(Robot(Dex.get(Dex.ZIPPIT), 12).apply { mark = 2; fit(Gadgets.get("sword")!!); heal() })
+            add(Robot(Dex.get(Dex.FURNOX), 24).apply { mark = 3; fit(Gadgets.get("flamer")!!); fit(Gadgets.get("rockets")!!); fit(Gadgets.get("shield")!!); heal() })
             bag[Item.CHIP.ordinal] = 5; bag[Item.KIT.ordinal] = 3; set("starter")
         }
         act { it.world.enter("route1", 10, 24, 1) }
@@ -88,6 +93,19 @@ class Game(val activity: MainActivity) {
             Scene.WOODS, "SKIER JO", Outfits.SKIER, "Brrr!", 100))
         yield(b)
         say("Test battle finished: ${b.outcome}")
+    }
+
+    /** Only for the automatic emulator test: the Emberton Workshop with plenty of bolts and kits. */
+    private suspend fun SequenceScope<Step>.smokeWorkshop() {
+        testMode = true
+        player = Player().apply {
+            add(Robot(Dex.get(Dex.IRONHULK), 25)); add(Robot(Dex.get(Dex.ZIPPIT), 12))
+            bolts = 9000; bag[Item.V2KIT.ordinal] = 2; bag[Item.V3KIT.ordinal] = 1; set("starter")
+        }
+        act { it.world.enter("bay_ember", 8, 4, 1) }
+        wait(30)
+        workshop(this@Game)
+        say("Test workshop finished")
     }
 
     fun run(s: Script) { runner = Runner(s) }
