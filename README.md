@@ -19,10 +19,14 @@ and bosses, and stop Baron Volt from locking every robot in his tower.
   - **Light**: fast and hard to hit (they dodge some attacks), but not very tough.
   - **Middle**: a bit of both.
   - **Heavy**: slow and never dodge, but very strong and tough.
-- Six power types in a circle. Each is strong against the next and weak against the one before:
-  HEAT > FROST > SPARK > MAGNET > IMPACT > SONIC > HEAT. A type also resists its own type.
+- Six power types in a circle: HEAT, FROST, SPARK, MAGNET, IMPACT, SONIC. Each is strong
+  against the next two and weak against the two before it.
 - Robots level up from battles and learn new moves. At the **Workshop** (MAC in every Repair Bay)
-  you can spend bolts on upgrade parts: CORE (HP), POWER, ARMOUR and SPEED, up to 5 each.
+  you can spend bolts on:
+  - upgrade parts: CORE (HP), POWER, ARMOUR and SPEED, up to 5 each;
+  - **gadgets** (swords, lasers, rocket launchers, flamethrowers and more), each adding a move
+    and a stat boost. Light robots carry 1, middle 2, heavy 3. Later towns sell bigger ones;
+  - **V2 / V3 rebuilds** with a V2 KIT (level 12+) or V3 KIT (level 22+) from the Shop.
 - Battle a wild robot until it's tired, then offer it a **Link Chip** to make friends.
   Robots beyond six go to the **Robot Dock** in the Repair Bay.
 
@@ -32,6 +36,10 @@ and bosses, and stop Baron Volt from locking every robot in his tower.
    Ranger Juniper (Pine Badge). The Crystal Cave hides the legendary AURORA-X.
 3. **Magma Ridge**: find 3 power cells for the tower guard, then beat Baron Volt at the top of
    the Volt Tower (Volt Badge) and win the legendary SOLARION.
+
+Between the towns are longer wild areas (Copper Hills, Frostpine Pass, Cinder Flats). Each town
+has an **Arena**: beat 5 trainers in a row for a prize, as often as you like. Trainers in the
+wild want a rematch each time you rest at a Repair Bay.
 
 The game saves when you change area, when you use a Repair Bay, when the app goes into the
 background, and from MENU > SAVE.
@@ -64,6 +72,8 @@ versions with what changed.
 | `Maps.kt` | Every map, who stands where, and the story |
 | `Battle.kt` | Battles, moves, types, making friends, levelling up |
 | `Screens.kt` | Menus: team, details, bag, shop, workshop, dock, Robodex, settings |
+| `Arena.kt` | Arena ladders and rematch lines |
+| `Dev.kt` | Dev / cheat menu for testing |
 | `Data.kt` | Types, classes, moves, robots, items and the save format |
 | `Art.kt` | Pixel art: tiles, people and the robot builder |
 | `Gfx.kt` | Colours, pixel font and drawing helpers |
