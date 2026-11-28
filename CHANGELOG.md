@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.2
+
 - First playable version: walk around Rivet Village and beyond, befriend wild robots, battle mechanics and three bosses
 - 12 robots in three weight classes (light, middle, heavy) plus 2 legendaries
 - Six power types with strengths and weaknesses
