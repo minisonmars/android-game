@@ -36,6 +36,7 @@ class BattleStep(val setup: BattleSetup) : Step() {
     override fun draw(g: Game, s: Gfx) {
         val b = battle ?: return
         b.draw(s)
+        for (l in g.layers) l(s)   // menus kept on screen during the battle (like the team preview)
         b.runner.draw(g, s)
     }
 }
