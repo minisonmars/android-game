@@ -289,6 +289,7 @@ suspend fun SequenceScope<Step>.afterBattle(g: Game, o: Outcome) {
         act {
             val p = it.player
             p.healAll()
+            p.refreshRematches()
             it.world.enter(p.healMap, p.healX, p.healY, 0)
         }
         fadeIn()

@@ -339,6 +339,8 @@ class Player {
 
     fun firstAble(): Robot? = team.firstOrNull { !it.fainted }
     fun healAll() = team.forEach { it.heal() }
+    /** Trainers you've beaten in the wild want a rematch again (after resting at a Repair Bay). */
+    fun refreshRematches() { flags.removeAll { it.startsWith("again_") } }
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("name", name); put("bolts", bolts); put("map", map); put("x", x); put("y", y); put("dir", dir)

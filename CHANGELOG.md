@@ -5,6 +5,9 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- Three new wild areas make the journey longer: Copper Hills (before Sparkton), Frostpine Pass (before Emberton) and Cinder Flats (before Magma Ridge), with new trainers, robots and hidden items
+- Arenas in Rivet, Sparkton and Emberton (the stripy tents): beat 5 trainers in a row with no repairs in between to win bolts, plus a special prize the first time. Run the ladder as often as you like
+- Trainers in the wild want a rematch every time you rest at a Repair Bay, with stronger robots and more bolts
 - (nothing yet)
 
 ## v0.1.10

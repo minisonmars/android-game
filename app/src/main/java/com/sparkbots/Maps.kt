@@ -71,17 +71,24 @@ class MB(val g: Game, val m: GameMap) {
     /** A mechanic who battles you once. */
     fun trainer(id: String, x: Int, y: Int, dir: Int, o: Art.Outfit, name: String, team: List<Pair<Int, Int>>,
                 before: String, after: String, prize: Int, kind: BattleKind = BattleKind.TRAINER, boss: Boolean = false,
-                visible: (Player) -> Boolean = { true }, onWin: Script? = null) {
+                visible: (Player) -> Boolean = { true }, rematch: Boolean = kind == BattleKind.TRAINER && !boss, onWin: Script? = null) {
         npc(id, x, y, o, dir, boss = boss, visible = visible) {
             if (!p.has("beat_$id")) {
                 say("$name: $before")
                 val won = fight(g, kind, name, o, team, after, prize, m.scene)
                 if (won) {
-                    act { it.player.set("beat_$id") }
+                    act { it.player.set("beat_$id"); it.player.set("again_$id") }
                     if (onWin != null) onWin()
                     act { it.autosave() }
                 }
-            } else say("$name: $after")
+            } else if (rematch && !p.has("again_$id")) {
+                say("$name: " + Rematch.LINES.random())
+                if (!yesNo("Battle $name again?")) { say("$name: Scared? Fair enough. I'll be here!"); return@npc }
+                val top = p.team.maxOfOrNull { it.level } ?: 5
+                val boosted = team.map { (sp, lv) -> sp to maxOf(lv + 2, top - 1).coerceAtMost(Robot.MAX_LEVEL) }
+                val won = fight(g, kind, name, o, boosted, Rematch.WIN.random(), prize + boosted.sumOf { it.second } * 3, m.scene)
+                if (won) act { it.player.set("again_$id"); it.autosave() }
+            } else say("$name: $after" + if (rematch) " Rest at a Repair Bay and I'll want a rematch!" else "")
         }
     }
 
@@ -90,7 +97,7 @@ class MB(val g: Game, val m: GameMap) {
         npc("medic", 4, 2, Outfits.MEDIC) {
             say("MEDIC MAY: Welcome to the Repair Bay! Shall I repair your robots? It's free!")
             if (yesNo("Repair your robots?")) {
-                act { it.player.healAll(); it.player.healMap = town; it.player.healX = outX; it.player.healY = outY }
+                act { it.player.healAll(); it.player.refreshRematches(); it.player.healMap = town; it.player.healX = outX; it.player.healY = outY }
                 act { it.audio.sfx(Sfx.HEAL) }
                 jingle(Song.HEAL)
                 say("MEDIC MAY: All done! Your robots are as good as new. Come back any time!")
@@ -107,9 +114,13 @@ class MB(val g: Game, val m: GameMap) {
 }
 
 suspend fun SequenceScope<Step>.fight(g: Game, kind: BattleKind, name: String, o: Art.Outfit?, team: List<Pair<Int, Int>>,
-                                      winLine: String, prize: Int, scene: Scene): Boolean {
+                                      winLine: String, prize: Int, scene: Scene): Boolean =
+    fightRobots(g, kind, name, o, team.map { Robot(Dex.get(it.first), it.second) }, winLine, prize, scene)
+
+suspend fun SequenceScope<Step>.fightRobots(g: Game, kind: BattleKind, name: String, o: Art.Outfit?, team: List<Robot>,
+                                            winLine: String, prize: Int, scene: Scene): Boolean {
     battleIntro()
-    val b = BattleStep(BattleSetup(kind, team.map { Robot(Dex.get(it.first), it.second) }, scene, name, o, winLine, prize))
+    val b = BattleStep(BattleSetup(kind, team, scene, name, o, winLine, prize))
     yield(b)
     afterBattle(g, b.outcome)
     return b.outcome == Outcome.WIN
@@ -120,23 +131,24 @@ object Maps {
         "home" to "YOUR HOUSE", "lab" to "WREN'S LAB", "rivet" to "RIVET VILLAGE", "bay_rivet" to "REPAIR BAY",
         "route1" to "COPPER MEADOW", "sparkton" to "SPARKTON", "bay_spark" to "REPAIR BAY", "route2" to "FROSTPINE WOODS",
         "cave" to "CRYSTAL CAVE", "emberton" to "EMBERTON", "bay_ember" to "REPAIR BAY", "ridge" to "MAGMA RIDGE",
-        "tower" to "VOLT TOWER"
+        "tower" to "VOLT TOWER", "hills" to "COPPER HILLS", "pass" to "FROSTPINE PASS", "flats" to "CINDER FLATS",
+        "arena_rivet" to "RIVET ARENA", "arena_spark" to "SPARKTON ARENA", "arena_ember" to "EMBERTON ARENA"
     )
 
     fun build(g: Game, id: String): GameMap {
         val rows = ROWS[id] ?: ROWS.getValue("rivet")
         val song = when (id) {
             "rivet", "sparkton", "emberton", "home", "lab" -> Song.TOWN
-            "bay_rivet", "bay_spark", "bay_ember" -> Song.TOWN
+            "bay_rivet", "bay_spark", "bay_ember", "arena_rivet", "arena_spark", "arena_ember" -> Song.TOWN
             "cave", "tower" -> Song.CAVE
             else -> Song.ROUTE
         }
         val scene = when (id) {
-            "route2" -> Scene.WOODS; "cave" -> Scene.CAVE; "ridge" -> Scene.RIDGE; "tower" -> Scene.TOWER
-            "route1" -> Scene.MEADOW; else -> Scene.TOWN
+            "route2", "pass" -> Scene.WOODS; "cave" -> Scene.CAVE; "ridge", "flats" -> Scene.RIDGE; "tower" -> Scene.TOWER
+            "route1", "hills" -> Scene.MEADOW; else -> Scene.TOWN
         }
         val m = GameMap(id, NAMES[id] ?: id.uppercase(), song, scene, rows)
-        m.indoor = id in setOf("home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower")
+        m.indoor = id in setOf("home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower", "arena_rivet", "arena_spark", "arena_ember")
         val b = MB(g, m)
         when (id) {
             "home" -> home(b)
@@ -152,6 +164,12 @@ object Maps {
             "bay_ember" -> { b.warp(4, 7, "emberton", 9, 9); b.warp(5, 7, "emberton", 10, 9); b.bayPeople("emberton", 9, 9) }
             "ridge" -> ridge(b)
             "tower" -> tower(b)
+            "hills" -> hills(b)
+            "pass" -> pass(b)
+            "flats" -> flats(b)
+            "arena_rivet" -> { b.warp(4, 7, "rivet", 13, 16); b.warp(5, 7, "rivet", 14, 16); b.arena(1) }
+            "arena_spark" -> { b.warp(4, 7, "sparkton", 14, 14); b.warp(5, 7, "sparkton", 15, 14); b.arena(2) }
+            "arena_ember" -> { b.warp(4, 7, "emberton", 14, 14); b.warp(5, 7, "emberton", 15, 14); b.arena(3) }
         }
         return m
     }
@@ -167,7 +185,105 @@ object Maps {
         "____ee____"
     )
 
+    private val ARENA = listOf(
+        "IIIIIIIIII",
+        "p__k__k__p",
+        "__________",
+        "m________m",
+        "__________",
+        "m________m",
+        "p________p",
+        "____ee____"
+    )
+
     val ROWS: Map<String, List<String>> = mapOf(
+        "arena_rivet" to ARENA, "arena_spark" to ARENA, "arena_ember" to ARENA,
+        "hills" to listOf(
+            "TTTTTTTTT==TTTTTTTTT",
+            "T*.......==.......*T",
+            "T.,,,,...==...,,,,.T",
+            "T.,,,,...==...,,,,.T",
+            "T........==........T",
+            "T..S.....==.....o..T",
+            "T..========........T",
+            "T..==TTTTTTTTTTTTTTT",
+            "T,,==,,,,,,.......*T",
+            "T,,==,,,,,,....o...T",
+            "T..==.......TTTTTTTT",
+            "T..==.......T.....*T",
+            "T..==..o....T.,,,..T",
+            "T..==.......T.,,,..T",
+            "T..==..............T",
+            "T..=============...T",
+            "TTTTTTTTTTTTTT==TTTT",
+            "T*....,,,,,...==...T",
+            "T.....,,,,,...==.o.T",
+            "T~~~..,,,,,...==...T",
+            "T~~~~.........==...T",
+            "T~~~~..S......==,,,T",
+            "T~~~..........==,,,T",
+            "T........=======,,,T",
+            "T........=======...T",
+            "T..,,,,..==........T",
+            "T..,,,,..==..,,,,..T",
+            "T..,,,,..==..,,,,..T",
+            "T........==........T",
+            "T.S......==......*.T",
+            "T........==........T",
+            "TTTTTTTTT==TTTTTTTTT"
+        ),
+        "pass" to listOf(
+            "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+            "YnnnnnnnnnnnonnnnnnnnnnYnnnnnnYnnnnY",
+            "Ynvvvn============nnnnnnnnnnnvYvvnnY",
+            "Ynvvvn============nn~~~~~nnnnvYvvnnY",
+            "Ynvvvn==nnnnnnYn==nn~~~~~nnnnvYvvnnY",
+            "Ynnnnn==nvvvvvnn==nn~~~~~nnnnnYYYYnY",
+            "YnSnnn==nvvvvvnn==nn~~~~~nnnnnnnnnnY",
+            "========nvvvvvnn==nnnnnnnn==========",
+            "========nvvvvvnn==Ynnnnnnn==========",
+            "Ynnnnnnnnvvvvvnn==nvvvvvnn==YYnnnnnY",
+            "Ynnnnnnnnnnnnnnn==nvvvvvnY==YYnnnSnY",
+            "YnvvvvnnnnYYYYnn==nvvvvvnn==nvvvvvnY",
+            "YnvvvvnnYnYYYYnn============nvvvvvnY",
+            "YnvvvvnnnnYYYYnn============nvvvvvnY",
+            "YnnnnonnnnYYYYnnnnnnnnnnnnnnnnnnnnnY",
+            "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+        ),
+        "flats" to listOf(
+            "BBBBBBBBB==BBBBBBBBB",
+            "Baaaaaaaa==aSaaaaaaB",
+            "Ba;;;;aaa==aa;;;;;aB",
+            "Ba;;;;aaa==aa;;;;;aB",
+            "Ba;;;;aaa==aa;;;;;aB",
+            "Baaaaaaaa==aaaaaaaaB",
+            "BaBBBBBBB==aaaaaoaaB",
+            "Baaaaaaaa==aaaaaaaaB",
+            "Baaaaaaaa==aLLLLLLaB",
+            "Ba;;;;;aa==aLLLLLLaB",
+            "Ba;;;;;aa==aLLLLLLaB",
+            "Ba;;;;;aa=======aaaB",
+            "Ba;;;;;aa=======aaaB",
+            "BaaaaaaaaaaBBB==BBBB",
+            "Baaoaaaaaaaaaa==aaaB",
+            "Baaaaaaaaaaa;;==;;aB",
+            "BLLLLLLLaaaa;;==;;aB",
+            "BLLLLLLLaaaa;;==;;aB",
+            "Baaaaaaaaaaa;;==;;aB",
+            "BBBBBBBBBaaaaa==aaaB",
+            "Baaaaaaaa=======aaaB",
+            "Baaaaaaaa=======LLLB",
+            "Ba;;;;;aa==aLLLLLLLB",
+            "Ba;;;;;aa==aaaaaaaaB",
+            "Ba;;;;;aa==aaaaaaaaB",
+            "Ba;;;;;aa==aa;;;;;aB",
+            "BaaaaaaaL==aa;;;;;aB",
+            "BaaaaaaaL==aa;;;;;aB",
+            "Baaaoaaaa==aaaaaaaaB",
+            "BaaaaaaSa==aaaaaaoaB",
+            "Baaaaaaaa==aaaaaaaaB",
+            "BBBBBBBBB==BBBBBBBBB"
+        ),
         "home" to listOf(
             "IIIIIIIIII",
             "kk____p__z",
@@ -203,9 +319,9 @@ object Maps {
             "T~~~...QQQQQQ..*...T",
             "T~~~~..#wDDw#......T",
             "T~~~~....==........T",
-            "T~~~.............S.T",
-            "T*.................T",
-            "T..*.......*.......T",
+            "T~~~.......AAAAAAS.T",
+            "T*.........AAAAAA..T",
+            "T..*.......#wDDw#..T",
             "T..................T",
             "TTTTTTTTTTTTTTTTTTTT"
         ),
@@ -253,9 +369,9 @@ object Maps {
             "T......#wDDw#......T",
             "T........===========",
             "T........===========",
-            "T.S......==........T",
-            "T........==....*...T",
-            "T..*.....==........T",
+            "T.S......==.AAAAAA.T",
+            "T........==.AAAAAA.T",
+            "T..*.....==.#wDDw#.T",
             "T........==..S.....T",
             "T*.......==.......*T",
             "T........==........T",
@@ -309,9 +425,9 @@ object Maps {
             "T......#wDDw#......T",
             "===========........T",
             "===========........T",
-            "T.S......==........T",
-            "T........==...*....T",
-            "T..*.....==........T",
+            "T.S......==.AAAAAA.T",
+            "T........==.AAAAAA.T",
+            "T..*.....==.#wDDw#.T",
             "T........==.....S..T",
             "T*...........*.....T",
             "T..................T",
@@ -399,7 +515,7 @@ object Maps {
                     say("PROF WREN: Ah, ${p.name}! Welcome to my lab. This land is full of friendly robots called SPARKBOTS.",
                         "PROF WREN: Robots come in three classes, just like boxers.",
                         "PROF WREN: LIGHT robots are quick and hard to hit. HEAVY robots are slow but very strong. MIDDLE robots are a bit of both.",
-                        "PROF WREN: Every robot has a power type too. Each type is strong against one type and weak against another.",
+                        "PROF WREN: Every robot has a power type too. Each type is strong against two types and weak against two others.",
                         "PROF WREN: There are three capsules on the table. Pick the robot you like best!")
                     act { it.player.set("met_prof") }
                 }
@@ -451,6 +567,7 @@ object Maps {
         warp(4, 4, "home", 4, 6); warp(15, 4, "lab", 4, 6)
         warp(9, 11, "bay_rivet", 4, 6); warp(10, 11, "bay_rivet", 5, 6)
         warp(9, 0, "route1", 9, 28); warp(10, 0, "route1", 10, 28)
+        warp(13, 15, "arena_rivet", 4, 6); warp(14, 15, "arena_rivet", 5, 6)
         sign(2, 8, "RIVET VILLAGE. Where every robot story begins.")
         sign(17, 13, "RIVET POND. Please don't feed the ducks bolts.")
         for (x in 9..10) trigger(x, 1, { !it.has("starter") }) {
@@ -458,9 +575,10 @@ object Maps {
                 "PROF WREN: Come to my lab first and I'll give you a robot of your own. It's the one with the blue roof!")
             act { it.player.y = 2; it.player.dir = 0 }
         }
-        talker("girl", 14, 15, Outfits.GIRL, "My robot polishes itself every morning. I wish I could do that!", wander = true)
+        talker("girl", 4, 15, Outfits.GIRL, "My robot polishes itself every morning. I wish I could do that!", wander = true)
         talker("man", 6, 14, Outfits.MAN,
             "Want to make your robots stronger? Battle to level them up, or visit MAC at the Workshop for upgrade parts.", wander = true)
+        talker("fan", 16, 16, Outfits.KID, "The tent with the stripy roof is the ARENA! Beat five trainers in a row to win a prize.")
         talker("kid", 5, 12, Outfits.KID, "I saw a robot made of crystals once! It was in a cave in the snowy woods. Nobody believes me.")
     }
 
@@ -468,7 +586,7 @@ object Maps {
 
     private fun route1(b: MB) = with(b) {
         warp(9, 29, "rivet", 9, 1); warp(10, 29, "rivet", 10, 1)
-        warp(9, 0, "sparkton", 9, 16); warp(10, 0, "sparkton", 10, 16)
+        warp(9, 0, "hills", 9, 30); warp(10, 0, "hills", 10, 30)
         m.gateFlag = "gate1"
         m.gateText = "The gate is locked. A sign says: KEY WITH THE MILLER."
         enc(Dex.ZIPPIT, 2, 4, 28); enc(Dex.CHIRPO, 2, 4, 26); enc(Dex.EMBERBUG, 3, 5, 20); enc(Dex.GEARPUP, 3, 5, 16); enc(Dex.FLURRIX, 3, 4, 10)
@@ -513,7 +631,7 @@ object Maps {
                 jingle(Song.BADGE)
                 say("FOREMAN FLINT: That was a great battle! Take this COG BADGE. It shows you beat me fair and square.",
                     "You got the COG BADGE!",
-                    "FOREMAN FLINT: Sparkton is just to the north. Off you go!")
+                    "FOREMAN FLINT: Sparkton is past the Copper Hills, to the north. Off you go!")
                 act { it.autosave() }
             }
         }
@@ -531,11 +649,12 @@ object Maps {
     private fun sparkton(b: MB) = with(b) {
         warp(9, 8, "bay_spark", 4, 6); warp(10, 8, "bay_spark", 5, 6)
         warp(19, 9, "route2", 1, 9); warp(19, 10, "route2", 1, 10)
-        warp(9, 17, "route1", 9, 1); warp(10, 17, "route1", 10, 1)
+        warp(9, 17, "hills", 9, 1); warp(10, 17, "hills", 10, 1)
+        warp(14, 13, "arena_spark", 4, 6); warp(15, 13, "arena_spark", 5, 6)
         sign(2, 11, "SPARKTON. The town of a thousand sparks.")
         sign(13, 14, "EAST: FROSTPINE WOODS.")
         talker("sk1", 5, 5, Outfits.KID, "Got a LINK CHIP? Battle a wild robot until its HP is low, then offer the chip. Low HP means a better chance!", wander = true)
-        talker("sk2", 15, 12, Outfits.MAN, "Light robots dodge a lot of attacks. Heavy robots never dodge, but they hit like a steam train!", wander = true)
+        talker("sk2", 6, 14, Outfits.MAN, "Light robots dodge a lot of attacks. Heavy robots never dodge, but they hit like a steam train!", wander = true)
         talker("sk3", 4, 13, Outfits.LADY, "The ranger in Frostpine Woods only lets strong trainers cross the bridge.",
             "She says you have to beat the three mechanics in the woods first.")
         talker("sk4", 14, 5, Outfits.GIRL, "You can keep six robots with you. Any more go to the ROBOT DOCK in the Repair Bay.", wander = true)
@@ -545,7 +664,7 @@ object Maps {
 
     private fun route2(b: MB) = with(b) {
         warp(0, 9, "sparkton", 18, 9); warp(0, 10, "sparkton", 18, 10)
-        warp(29, 9, "emberton", 1, 9); warp(29, 10, "emberton", 1, 10)
+        warp(29, 9, "pass", 1, 7); warp(29, 10, "pass", 1, 8)
         warp(8, 2, "cave", 6, 9)
         m.gateFlag = "gate2"
         m.gateText = "The bridge gate is shut. The RANGER has the key."
@@ -589,7 +708,7 @@ object Maps {
                 act { it.player.set("beat_juniper"); it.player.set("badge_2") }
                 jingle(Song.BADGE)
                 say("RANGER JUNIPER: You've earned the PINE BADGE!", "You got the PINE BADGE!",
-                    "RANGER JUNIPER: Emberton is east of here. But BARON VOLT is up to something at the top of Magma Ridge...",
+                    "RANGER JUNIPER: Emberton is east of here, over Frostpine Pass. But BARON VOLT is up to something at the top of Magma Ridge...",
                     "RANGER JUNIPER: He wants every robot in the land for his tower. Please stop him!")
                 act { it.autosave() }
             }
@@ -630,21 +749,22 @@ object Maps {
     // ---------- Emberton ----------
 
     private fun emberton(b: MB) = with(b) {
-        warp(0, 9, "route2", 28, 9); warp(0, 10, "route2", 28, 10)
+        warp(0, 9, "pass", 34, 7); warp(0, 10, "pass", 34, 8)
         warp(9, 8, "bay_ember", 4, 6); warp(10, 8, "bay_ember", 5, 6)
-        warp(9, 0, "ridge", 9, 28); warp(10, 0, "ridge", 10, 28)
+        warp(9, 0, "flats", 9, 30); warp(10, 0, "flats", 10, 30)
+        warp(14, 13, "arena_ember", 4, 6); warp(15, 13, "arena_ember", 5, 6)
         sign(2, 11, "EMBERTON. Warm hearts, warmer rocks.")
-        sign(16, 14, "NORTH: MAGMA RIDGE AND THE VOLT TOWER.")
+        sign(16, 14, "NORTH: CINDER FLATS, MAGMA RIDGE AND THE VOLT TOWER.")
         talker("e1", 5, 5, Outfits.MAN, "The VOLT TOWER is at the top of Magma Ridge. BARON VOLT lives there.",
             "He wants to collect every robot in the land and keep them all in his tower! That's not fair on the robots.", wander = true)
-        talker("e2", 15, 12, Outfits.LADY, "Heavy robots are slow, but WOW can they take a hit. Good for long battles!", wander = true)
+        talker("e2", 6, 15, Outfits.LADY, "Heavy robots are slow, but WOW can they take a hit. Good for long battles!", wander = true)
         talker("e3", 4, 14, Outfits.KID, "The guard at the tower wants POWER CELLS. There are three hidden on Magma Ridge!")
     }
 
     // ---------- Magma Ridge ----------
 
     private fun ridge(b: MB) = with(b) {
-        warp(9, 29, "emberton", 9, 1); warp(10, 29, "emberton", 10, 1)
+        warp(9, 29, "flats", 9, 1); warp(10, 29, "flats", 10, 1)
         warp(9, 3, "tower", 5, 10)
         m.gateFlag = "gate3"
         m.gateText = "A heavy door blocks the way to the tower. The GUARD can open it."
@@ -677,14 +797,80 @@ object Maps {
         }
     }
 
+    // ---------- Copper Hills (between Copper Meadow and Sparkton) ----------
+
+    private fun hills(b: MB) = with(b) {
+        warp(9, 31, "route1", 9, 1); warp(10, 31, "route1", 10, 1)
+        warp(9, 0, "sparkton", 9, 16); warp(10, 0, "sparkton", 10, 16)
+        enc(Dex.ZIPPIT, 4, 6, 20); enc(Dex.CHIRPO, 4, 6, 20); enc(Dex.EMBERBUG, 4, 7, 18); enc(Dex.GEARPUP, 5, 7, 16)
+        enc(Dex.FLURRIX, 5, 7, 14); enc(Dex.MAGNIX, 6, 8, 7); enc(Dex.VOLTBACK, 6, 8, 5)
+        sign(3, 5, "COPPER HILLS. NORTH: SPARKTON.")
+        sign(7, 21, "TIP: Trainers out here want a rematch every time you rest at a Repair Bay.")
+        sign(2, 29, "COPPER HILLS. Mind the bumpy bits.")
+        item("h_kit", 17, 11, Item.KIT, 2)
+        item("h_chip", 18, 8, Item.CHIP, 3)
+        item("h_jump", 18, 17, Item.JUMP, 1)
+        item("h_big", 5, 22, Item.BIGKIT, 1)
+        trainer("pam", 12, 9, 2, Outfits.LADY, "PICNICKER PAM", listOf(Dex.CHIRPO to 6, Dex.EMBERBUG to 6),
+            "You stepped on my sandwich! That means we battle. Those are the rules.", "Fine. You can have a crust.", 90)
+        trainer("ned", 12, 18, 2, Outfits.MAN, "COLLECTOR NED", listOf(Dex.GEARPUP to 7, Dex.ZIPPIT to 6, Dex.FLURRIX to 6),
+            "I have 400 robot stickers. Want to see? No? Then BATTLE!", "I'll add you to my sticker book. Under 'ouch'.", 110)
+        trainer("bea", 7, 28, 1, Outfits.GIRL, "SCOUT BEA", listOf(Dex.ZIPPIT to 7),
+            "I've got a badge for knots, a badge for camping, and soon a badge for beating YOU!", "No badge today. I'll make one for losing nicely.", 80)
+    }
+
+    // ---------- Frostpine Pass (between Frostpine Woods and Emberton) ----------
+
+    private fun pass(b: MB) = with(b) {
+        warp(0, 7, "route2", 28, 9); warp(0, 8, "route2", 28, 10)
+        warp(35, 7, "emberton", 1, 9); warp(35, 8, "emberton", 1, 10)
+        enc(Dex.FLURRIX, 11, 13, 20); enc(Dex.FROSTJAW, 11, 14, 18); enc(Dex.MAGNIX, 11, 13, 16); enc(Dex.VOLTBACK, 12, 14, 16)
+        enc(Dex.CHIRPO, 11, 13, 12); enc(Dex.LODESTOMP, 12, 14, 6)
+        sign(2, 6, "FROSTPINE PASS. EAST: EMBERTON.")
+        sign(33, 10, "EMBERTON: JUST AHEAD. Warm toes guaranteed.")
+        item("p_super", 33, 2, Item.SUPERCHIP, 2)
+        item("p_big", 3, 13, Item.BIGKIT, 2)
+        item("p_chip", 14, 1, Item.CHIP, 3)
+        item("p_jump", 33, 14, Item.JUMP, 1)
+        trainer("sal", 10, 4, 0, Outfits.SKIER, "SNOWBOARDER SAL", listOf(Dex.FLURRIX to 12, Dex.ZIPPIT to 12),
+            "Dude! I just did a triple spin. Then I fell over. Battle?", "Wipeout! Totally worth it though.", 180)
+        trainer("gus", 19, 5, 3, Outfits.HIKER, "ICE FISHER GUS", listOf(Dex.FROSTJAW to 13, Dex.MAGNIX to 12),
+            "Shh! You'll scare the fish. Actually there are no fish. I'm just bored. Battle!", "Still no fish. Still bored. Thanks though!", 190)
+        trainer("ivy", 25, 11, 2, Outfits.LADY, "ARTIST IVY", listOf(Dex.CHIRPO to 12, Dex.VOLTBACK to 13, Dex.FLURRIX to 12),
+            "I'm painting the snow. It's taking ages. White on white. Let's battle instead!", "I'll paint a picture of your win. Mostly white.", 200)
+        trainer("max", 32, 9, 2, Outfits.KID, "ROBO FAN MAX", listOf(Dex.LODESTOMP to 13),
+            "My robot is the BEST. My mum said so. Want to argue?", "Okay, your robot is the best TODAY.", 170)
+    }
+
+    // ---------- Cinder Flats (between Emberton and Magma Ridge) ----------
+
+    private fun flats(b: MB) = with(b) {
+        warp(9, 31, "emberton", 9, 1); warp(10, 31, "emberton", 10, 1)
+        warp(9, 0, "ridge", 9, 28); warp(10, 0, "ridge", 10, 28)
+        enc(Dex.EMBERBUG, 12, 14, 20); enc(Dex.FURNOX, 12, 15, 16); enc(Dex.BOOMBLOX, 12, 14, 16); enc(Dex.CHIRPO, 12, 14, 14)
+        enc(Dex.VOLTBACK, 12, 14, 12); enc(Dex.IRONHULK, 13, 15, 10)
+        sign(7, 29, "CINDER FLATS. NORTH: MAGMA RIDGE.")
+        sign(12, 1, "Don't touch the lava. It is NOT jelly.")
+        item("f_super", 1, 1, Item.SUPERCHIP, 2)
+        item("f_big", 18, 24, Item.BIGKIT, 2)
+        item("f_v2", 17, 14, Item.V2KIT, 1)
+        item("f_jump", 2, 18, Item.JUMP, 1)
+        trainer("dex", 11, 14, 2, Outfits.WELDER, "STOKER DEX", listOf(Dex.FURNOX to 14, Dex.EMBERBUG to 13),
+            "Is it hot in here or is it just my robots? It's my robots.", "Cooled off. Literally.", 220)
+        trainer("mel", 8, 22, 3, Outfits.DJ, "SINGER MEL", listOf(Dex.BOOMBLOX to 14, Dex.CHIRPO to 14),
+            "La la LAAA! That's my battle song. It's also my only song.", "That was my sad song. I have two now.", 220)
+        trainer("roo", 11, 6, 2, Outfits.TINKER, "TINKER ROO", listOf(Dex.VOLTBACK to 14, Dex.IRONHULK to 15, Dex.GEARPUP to 14),
+            "I'm cousins with TINKER LU. She says you're good. I say prove it!", "Okay, LU was right. Don't tell her I said that.", 240)
+    }
+
     // ---------- Volt Tower ----------
 
     private fun tower(b: MB) = with(b) {
         warp(5, 11, "ridge", 9, 4); warp(6, 11, "ridge", 9, 4)
         trainer("zed", 2, 8, 3, Outfits.GUARD, "GUARD ZED", listOf(Dex.VOLTBACK to 17, Dex.MAGNIX to 18),
-            "The Baron isn't seeing visitors! He's very busy. Polishing things.", "Okay, okay! Go up. Wipe your feet.", 300)
+            "The Baron isn't seeing visitors! He's very busy. Polishing things.", "Okay, okay! Go up. Wipe your feet.", 300, rematch = false)
         trainer("kay", 9, 4, 2, Outfits.GUARD, "GUARD KAY", listOf(Dex.LODESTOMP to 18, Dex.ZIPPIT to 18),
-            "You got past ZED? ZED can't even get past a revolving door!", "The Baron is just ahead. Tell him I tried. Really hard.", 300)
+            "You got past ZED? ZED can't even get past a revolving door!", "The Baron is just ahead. Tell him I tried. Really hard.", 300, rematch = false)
         npc("baron", 6, 1, Outfits.BARON, dir = 0, boss = true, visible = { !it.has("beat_baron") }) {
             if (!p.has("beat_zed") || !p.has("beat_kay")) {
                 say("BARON VOLT: Who let you in? GUARDS! Deal with this child!", "(Beat both guards first.)")

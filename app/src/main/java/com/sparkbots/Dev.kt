@@ -8,8 +8,9 @@ object DevSpots {
     /** Safe places to arrive on each map. */
     val SPOTS = listOf(
         Triple("home", 7, 2), Triple("lab", 4, 6), Triple("rivet", 10, 7), Triple("route1", 10, 27),
-        Triple("sparkton", 9, 12), Triple("route2", 2, 9), Triple("cave", 6, 9), Triple("emberton", 9, 12),
-        Triple("ridge", 9, 27), Triple("tower", 5, 10)
+        Triple("hills", 10, 29), Triple("sparkton", 9, 12), Triple("route2", 2, 9), Triple("cave", 6, 9),
+        Triple("pass", 2, 7), Triple("emberton", 9, 12), Triple("flats", 10, 29), Triple("ridge", 9, 27), Triple("tower", 5, 10),
+        Triple("arena_rivet", 4, 5), Triple("arena_spark", 4, 5), Triple("arena_ember", 4, 5)
     )
 }
 

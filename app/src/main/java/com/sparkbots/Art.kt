@@ -164,6 +164,12 @@ object Art {
                     p.rect(5, 4, 6, 5, 0xFFB07038.toInt()); p.set(10, 10, Pal.YELLOW)
                 }
             }
+            'A' -> { // arena: a stripy tent roof
+                p.fill(Pal.RED)
+                for (x in 0 until 16 step 8) p.rect(x, 0, 4, 16, Pal.YELLOW)
+                p.rect(0, 15, 16, 1, Pal.DARKRED)
+                p.set(3, 1, Pal.WHITE); p.set(11, 9, Pal.WHITE)
+            }
             'R', 'U', 'Q', 'V' -> {
                 val c = when (ch) { 'R' -> Pal.RED; 'U' -> Pal.BLUE; 'Q' -> Pal.DARKGREEN; else -> Pal.PURPLE }
                 p.fill(c)
