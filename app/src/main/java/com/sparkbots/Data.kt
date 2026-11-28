@@ -1,0 +1,308 @@
+package com.sparkbots
+
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.random.Random
+
+/**
+ * Power types. Each one is strong against the next in the circle and weak against the one before:
+ * HEAT melts FROST, FROST freezes SPARK circuits, SPARK scrambles MAGNET, MAGNET catches IMPACT,
+ * IMPACT smashes SONIC speakers, SONIC shakes HEAT engines apart. A type also resists itself.
+ */
+enum class PType(val label: String, val colour: Int, val dark: Int) {
+    HEAT("HEAT", Pal.ORANGE, Pal.DARKRED),
+    FROST("FROST", Pal.SKY, Pal.BLUE),
+    SPARK("SPARK", Pal.YELLOW, Pal.GOLD),
+    MAGNET("MAGNET", Pal.PURPLE, Pal.NAVY),
+    IMPACT("IMPACT", Pal.LIGHTGREY, Pal.DARKGREY),
+    SONIC("SONIC", Pal.PINK, Pal.PURPLE);
+
+    val beats: PType get() = values()[(ordinal + 1) % values().size]
+
+    /** Damage multiplier when a move of this type hits a robot of type [target]. */
+    fun against(target: PType): Float = when {
+        beats == target -> 2f
+        target == this -> 0.5f
+        target.beats == this -> 0.5f
+        else -> 1f
+    }
+}
+
+/** Weight classes, like boxing: light ones dodge, heavy ones hit hard but move last. */
+enum class WClass(val label: String, val dodge: Float, val size: Int) {
+    LIGHT("LIGHT", 0.15f, 26),
+    MIDDLE("MIDDLE", 0.06f, 33),
+    HEAVY("HEAVY", 0.0f, 40)
+}
+
+enum class MoveKind { HIT, QUICK, RAISE_ATK, RAISE_DEF, RAISE_SPD, LOWER_ATK, LOWER_DEF, LOWER_SPD, REPAIR }
+
+class Move(
+    val id: String, val name: String, val type: PType, val power: Int, val accuracy: Int, val pp: Int,
+    val kind: MoveKind = MoveKind.HIT, val desc: String = ""
+)
+
+object Moves {
+    val all = listOf(
+        // Impact
+        Move("bonk", "BONK", PType.IMPACT, 35, 100, 35, desc = "A friendly bonk."),
+        Move("piston", "PISTON PUNCH", PType.IMPACT, 60, 95, 20, desc = "A springy punch."),
+        Move("gearcrush", "GEAR CRUSH", PType.IMPACT, 90, 85, 10, desc = "Heavy spinning gears."),
+        Move("dash", "QUICK DASH", PType.IMPACT, 40, 100, 25, MoveKind.QUICK, "Always goes first."),
+        // Heat
+        Move("puff", "WARM PUFF", PType.HEAT, 35, 100, 30, desc = "A puff of warm steam."),
+        Move("flamejet", "FLAME JET", PType.HEAT, 60, 95, 20, desc = "A jet of bright flame."),
+        Move("magmafist", "MAGMA FIST", PType.HEAT, 90, 85, 10, desc = "A glowing hot fist."),
+        // Frost
+        Move("chill", "CHILL BREEZE", PType.FROST, 35, 100, 30, desc = "A frosty breeze."),
+        Move("icespike", "ICE SPIKE", PType.FROST, 60, 95, 20, desc = "Throws a spike of ice."),
+        Move("blizzard", "BLIZZARD BEAM", PType.FROST, 90, 85, 10, desc = "A beam of swirling snow."),
+        // Spark
+        Move("zap", "ZAP", PType.SPARK, 35, 100, 30, desc = "A tiny tingly zap."),
+        Move("sparkshot", "SPARK SHOT", PType.SPARK, 60, 95, 20, desc = "Shoots a ball of sparks."),
+        Move("thunder", "THUNDER COIL", PType.SPARK, 90, 85, 10, desc = "A crackling coil blast."),
+        // Magnet
+        Move("tug", "MAGNET TUG", PType.MAGNET, 35, 100, 30, desc = "Tugs the foe off balance."),
+        Move("magnobeam", "MAGNO BEAM", PType.MAGNET, 60, 95, 20, desc = "A beam that pulls hard."),
+        Move("ironstorm", "IRON STORM", PType.MAGNET, 90, 85, 10, desc = "A storm of flying bolts."),
+        // Sonic
+        Move("beep", "BEEP", PType.SONIC, 35, 100, 30, desc = "A loud little beep."),
+        Move("buzz", "BUZZ WAVE", PType.SONIC, 60, 95, 20, desc = "A wobbly buzzing wave."),
+        Move("boom", "SONIC BOOM", PType.SONIC, 90, 85, 10, desc = "A huge booming blast."),
+        // Boosts and tricks
+        Move("overclock", "OVERCLOCK", PType.SPARK, 0, 100, 15, MoveKind.RAISE_ATK, "Raises own POWER."),
+        Move("polish", "POLISH", PType.IMPACT, 0, 100, 15, MoveKind.RAISE_DEF, "Raises own ARMOUR."),
+        Move("turbo", "TURBO", PType.HEAT, 0, 100, 15, MoveKind.RAISE_SPD, "Raises own SPEED."),
+        Move("honk", "SILLY HONK", PType.SONIC, 0, 100, 20, MoveKind.LOWER_ATK, "Lowers foe's POWER."),
+        Move("fizz", "STATIC FIZZ", PType.SPARK, 0, 95, 20, MoveKind.LOWER_DEF, "Lowers foe's ARMOUR."),
+        Move("frostbite", "COLD SNAP", PType.FROST, 0, 95, 20, MoveKind.LOWER_SPD, "Lowers foe's SPEED."),
+        Move("oilup", "OIL UP", PType.IMPACT, 0, 100, 8, MoveKind.REPAIR, "Repairs half its HP."),
+        // Legendary moves
+        Move("aurora", "AURORA RAY", PType.FROST, 110, 90, 8, desc = "A dazzling ray of light."),
+        Move("solar", "SOLAR FLARE", PType.HEAT, 110, 90, 8, desc = "As bright as the sun.")
+    )
+    private val byId = all.associateBy { it.id }
+    fun get(id: String): Move = byId[id] ?: all[0]
+}
+
+/** How a robot is drawn: picked parts and colours. */
+class Look(
+    val body: Int, val head: Int, val eyes: Int, val top: Int, val arms: Int, val legs: Int,
+    val main: Int, val second: Int, val eye: Int = Pal.SKY
+)
+
+class Species(
+    val id: Int, val name: String, val type: PType, val wclass: WClass,
+    val hp: Int, val atk: Int, val def: Int, val spd: Int,
+    val learn: List<Pair<Int, String>>, val look: Look,
+    val befriend: Int, val xp: Int, val desc: String, val legendary: Boolean = false
+)
+
+object Dex {
+    // Body: 0 box, 1 round, 2 tall, 3 tank.  Head: 0 square, 1 dome, 2 none, 3 wedge.
+    // Eyes: 0 two dots, 1 visor, 2 one big eye.  Top: 0 none, 1 antenna, 2 two antennas, 3 fins, 4 crown.
+    // Arms: 0 none, 1 thin, 2 big fists, 3 cannons.  Legs: 0 legs, 1 wheels, 2 treads, 3 hover jets.
+    val all = listOf(
+        Species(1, "ZIPPIT", PType.SPARK, WClass.LIGHT, 38, 52, 38, 90,
+            listOf(1 to "zap", 1 to "dash", 6 to "overclock", 11 to "sparkshot", 18 to "fizz", 26 to "thunder"),
+            Look(1, 1, 0, 1, 1, 1, Pal.YELLOW, Pal.BLUE), 190, 55, "A zippy little bot that fizzes when it is happy."),
+        Species(2, "EMBERBUG", PType.HEAT, WClass.LIGHT, 36, 56, 36, 86,
+            listOf(1 to "puff", 1 to "dash", 7 to "turbo", 12 to "flamejet", 20 to "honk", 28 to "magmafist"),
+            Look(1, 2, 0, 2, 0, 3, Pal.ORANGE, Pal.RED), 190, 55, "Glows like a lantern on cold nights."),
+        Species(3, "CHIRPO", PType.SONIC, WClass.LIGHT, 40, 48, 40, 92,
+            listOf(1 to "beep", 3 to "honk", 8 to "dash", 13 to "buzz", 21 to "turbo", 29 to "boom"),
+            Look(2, 3, 2, 3, 1, 0, Pal.PINK, Pal.WHITE), 200, 52, "Sings little songs it learned from birds."),
+        Species(4, "FLURRIX", PType.FROST, WClass.LIGHT, 38, 50, 42, 88,
+            listOf(1 to "chill", 1 to "dash", 7 to "frostbite", 12 to "icespike", 19 to "turbo", 27 to "blizzard"),
+            Look(1, 1, 1, 3, 0, 3, Pal.SKY, Pal.WHITE), 190, 55, "Floats about leaving a trail of snowflakes."),
+        Species(5, "GEARPUP", PType.IMPACT, WClass.MIDDLE, 55, 66, 58, 62,
+            listOf(1 to "bonk", 4 to "polish", 9 to "piston", 15 to "dash", 21 to "oilup", 27 to "gearcrush"),
+            Look(0, 0, 0, 3, 2, 0, Pal.LIGHTGREY, Pal.RED), 120, 64, "Loyal and bouncy. Wags its gear tail."),
+        Species(6, "MAGNIX", PType.MAGNET, WClass.MIDDLE, 58, 62, 64, 56,
+            listOf(1 to "tug", 5 to "polish", 10 to "magnobeam", 16 to "fizz", 22 to "oilup", 28 to "ironstorm"),
+            Look(0, 0, 2, 2, 3, 1, Pal.PURPLE, Pal.RED), 120, 64, "Paper clips follow it everywhere."),
+        Species(7, "VOLTBACK", PType.SPARK, WClass.MIDDLE, 56, 68, 56, 64,
+            listOf(1 to "zap", 1 to "bonk", 8 to "overclock", 12 to "sparkshot", 19 to "piston", 27 to "thunder"),
+            Look(3, 3, 1, 2, 1, 0, Pal.YELLOW, Pal.DARKGREY), 120, 64, "Stores lightning in the coils on its back."),
+        Species(8, "FROSTJAW", PType.FROST, WClass.MIDDLE, 60, 64, 60, 58,
+            listOf(1 to "chill", 1 to "bonk", 8 to "frostbite", 13 to "icespike", 20 to "polish", 27 to "blizzard"),
+            Look(0, 3, 0, 3, 2, 2, Pal.TEAL, Pal.WHITE), 120, 64, "Its icy grin is friendlier than it looks."),
+        Species(9, "IRONHULK", PType.IMPACT, WClass.HEAVY, 82, 84, 82, 30,
+            listOf(1 to "bonk", 1 to "polish", 10 to "piston", 17 to "oilup", 24 to "gearcrush"),
+            Look(3, 0, 1, 0, 2, 2, Pal.GREY, Pal.YELLOW), 50, 80, "Slow, steady and as strong as a digger."),
+        Species(10, "FURNOX", PType.HEAT, WClass.HEAVY, 80, 88, 76, 32,
+            listOf(1 to "puff", 1 to "bonk", 9 to "flamejet", 16 to "polish", 24 to "magmafist"),
+            Look(3, 1, 0, 3, 2, 2, Pal.RED, Pal.ORANGE), 50, 80, "Its tummy is a cosy little furnace."),
+        Species(11, "BOOMBLOX", PType.SONIC, WClass.HEAVY, 84, 82, 78, 28,
+            listOf(1 to "beep", 1 to "honk", 10 to "buzz", 17 to "polish", 25 to "boom"),
+            Look(0, 2, 2, 1, 3, 2, Pal.PINK, Pal.NAVY), 50, 80, "A walking speaker. Loves dancing."),
+        Species(12, "LODESTOMP", PType.MAGNET, WClass.HEAVY, 86, 80, 84, 26,
+            listOf(1 to "tug", 1 to "polish", 9 to "magnobeam", 17 to "oilup", 25 to "ironstorm"),
+            Look(3, 0, 0, 4, 2, 0, Pal.NAVY, Pal.PURPLE), 50, 80, "Each stomp makes nearby spoons jump."),
+        Species(13, "AURORA-X", PType.FROST, WClass.HEAVY, 90, 92, 88, 68,
+            listOf(1 to "icespike", 1 to "frostbite", 1 to "polish", 20 to "blizzard", 26 to "aurora"),
+            Look(2, 1, 1, 4, 1, 3, Pal.WHITE, Pal.SKY, Pal.PINK), 20, 140,
+            "A legend of the Crystal Cave. Its body shimmers like the northern lights.", legendary = true),
+        Species(14, "SOLARION", PType.HEAT, WClass.MIDDLE, 86, 96, 80, 76,
+            listOf(1 to "flamejet", 1 to "turbo", 1 to "overclock", 20 to "magmafist", 25 to "solar"),
+            Look(1, 3, 1, 4, 3, 3, Pal.GOLD, Pal.ORANGE, Pal.RED), 20, 140,
+            "A legend said to carry a tiny sun in its chest.", legendary = true)
+    )
+    private val byId = all.associateBy { it.id }
+    fun get(id: Int): Species = byId[id] ?: all[0]
+    const val ZIPPIT = 1; const val EMBERBUG = 2; const val CHIRPO = 3; const val FLURRIX = 4
+    const val GEARPUP = 5; const val MAGNIX = 6; const val VOLTBACK = 7; const val FROSTJAW = 8
+    const val IRONHULK = 9; const val FURNOX = 10; const val BOOMBLOX = 11; const val LODESTOMP = 12
+    const val AURORAX = 13; const val SOLARION = 14
+}
+
+/** Upgrade slots bought at a Workshop. */
+enum class Stat(val label: String) { HP("CORE"), ATK("POWER"), DEF("ARMOUR"), SPD("SPEED") }
+
+class MoveSlot(val move: Move, var pp: Int)
+
+/** One robot that belongs to someone. */
+class Robot(val species: Species, var level: Int) {
+    var nick: String = species.name
+    var xp: Int = xpFor(level)
+    val upgrades = IntArray(4)
+    val moves = ArrayList<MoveSlot>()
+    var hp: Int = 0
+
+    init {
+        for ((lv, id) in species.learn) if (lv <= level) learn(Moves.get(id))
+        hp = maxHp
+    }
+
+    val name get() = nick
+
+    private fun calc(base: Int, s: Stat) =
+        (2 * base * level) / 100 + 5 + upgrades[s.ordinal] * (2 + level / 8)
+
+    val maxHp get() = (2 * species.hp * level) / 100 + level + 12 + upgrades[0] * (3 + level / 5)
+    val atk get() = calc(species.atk, Stat.ATK)
+    val def get() = calc(species.def, Stat.DEF)
+    val spd get() = calc(species.spd, Stat.SPD)
+    val fainted get() = hp <= 0
+
+    fun learn(m: Move): Boolean {
+        if (moves.any { it.move.id == m.id }) return false
+        if (moves.size >= 4) moves.removeAt(0)
+        moves.add(MoveSlot(m, m.pp))
+        return true
+    }
+
+    fun heal() {
+        hp = maxHp
+        for (s in moves) s.pp = s.move.pp
+    }
+
+    fun xpNeeded() = xpFor(level + 1)
+
+    /** Moves this robot learns on reaching [lv]. */
+    fun movesAt(lv: Int) = species.learn.filter { it.first == lv }.map { Moves.get(it.second) }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("s", species.id); put("lv", level); put("xp", xp); put("hp", hp); put("nick", nick)
+        put("up", JSONArray(upgrades.toList()))
+        put("mv", JSONArray(moves.map { JSONObject().put("id", it.move.id).put("pp", it.pp) }))
+    }
+
+    companion object {
+        const val MAX_LEVEL = 50
+        fun xpFor(lv: Int) = if (lv <= 1) 0 else (lv * lv * lv * 4) / 5
+
+        fun fromJson(o: JSONObject): Robot {
+            val r = Robot(Dex.get(o.getInt("s")), o.getInt("lv"))
+            r.xp = o.optInt("xp", r.xp)
+            r.nick = o.optString("nick", r.species.name)
+            val up = o.optJSONArray("up")
+            if (up != null) for (i in 0 until min(4, up.length())) r.upgrades[i] = up.getInt(i)
+            val mv = o.optJSONArray("mv")
+            if (mv != null && mv.length() > 0) {
+                r.moves.clear()
+                for (i in 0 until mv.length()) {
+                    val m = mv.getJSONObject(i)
+                    r.moves.add(MoveSlot(Moves.get(m.getString("id")), m.getInt("pp")))
+                }
+            }
+            r.hp = o.optInt("hp", r.maxHp).coerceIn(0, r.maxHp)
+            return r
+        }
+    }
+}
+
+enum class Item(val label: String, val price: Int, val desc: String) {
+    KIT("REPAIR KIT", 40, "Repairs 30 HP."),
+    BIGKIT("BIG REPAIR KIT", 120, "Repairs 100 HP."),
+    JUMP("JUMP STARTER", 200, "Wakes up a powered-down robot with half HP."),
+    CHIP("LINK CHIP", 80, "Offer it to a tired wild robot to make friends."),
+    SUPERCHIP("SUPER CHIP", 200, "A better Link Chip. Makes friends more easily.")
+}
+
+/** Everything that is saved. */
+class Player {
+    var name = "SAM"
+    val team = ArrayList<Robot>()
+    val dock = ArrayList<Robot>()
+    val bag = IntArray(Item.values().size)
+    var bolts = 300
+    val flags = HashSet<String>()
+    val seen = HashSet<Int>()
+    val owned = HashSet<Int>()
+    var map = "home"
+    var x = 4
+    var y = 4
+    var dir = 0
+    var healMap = "rivet"
+    var healX = 10
+    var healY = 8
+    var steps = 0L
+    var playFrames = 0L
+
+    fun has(f: String) = f in flags
+    fun set(f: String) { flags.add(f) }
+    fun count(prefix: String) = flags.count { it.startsWith(prefix) }
+
+    fun add(r: Robot): Boolean {
+        owned.add(r.species.id); seen.add(r.species.id)
+        return if (team.size < 6) { team.add(r); true } else { dock.add(r); false }
+    }
+
+    fun firstAble(): Robot? = team.firstOrNull { !it.fainted }
+    fun healAll() = team.forEach { it.heal() }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("name", name); put("bolts", bolts); put("map", map); put("x", x); put("y", y); put("dir", dir)
+        put("healMap", healMap); put("healX", healX); put("healY", healY); put("steps", steps); put("time", playFrames)
+        put("team", JSONArray(team.map { it.toJson() }))
+        put("dock", JSONArray(dock.map { it.toJson() }))
+        put("bag", JSONArray(bag.toList()))
+        put("flags", JSONArray(flags.toList()))
+        put("seen", JSONArray(seen.toList()))
+        put("owned", JSONArray(owned.toList()))
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject): Player {
+            val p = Player()
+            p.name = o.optString("name", "SAM")
+            p.bolts = o.optInt("bolts", 0)
+            p.map = o.optString("map", "home"); p.x = o.optInt("x", 4); p.y = o.optInt("y", 4); p.dir = o.optInt("dir", 0)
+            p.healMap = o.optString("healMap", "rivet"); p.healX = o.optInt("healX", 10); p.healY = o.optInt("healY", 8)
+            p.steps = o.optLong("steps", 0); p.playFrames = o.optLong("time", 0)
+            o.optJSONArray("team")?.let { a -> for (i in 0 until a.length()) p.team.add(Robot.fromJson(a.getJSONObject(i))) }
+            o.optJSONArray("dock")?.let { a -> for (i in 0 until a.length()) p.dock.add(Robot.fromJson(a.getJSONObject(i))) }
+            o.optJSONArray("bag")?.let { a -> for (i in 0 until min(a.length(), p.bag.size)) p.bag[i] = a.getInt(i) }
+            o.optJSONArray("flags")?.let { a -> for (i in 0 until a.length()) p.flags.add(a.getString(i)) }
+            o.optJSONArray("seen")?.let { a -> for (i in 0 until a.length()) p.seen.add(a.getInt(i)) }
+            o.optJSONArray("owned")?.let { a -> for (i in 0 until a.length()) p.owned.add(a.getInt(i)) }
+            return p
+        }
+    }
+}
+
+fun chance(p: Float) = Random.nextFloat() < p
+fun clampStage(s: Int) = max(-3, min(3, s))

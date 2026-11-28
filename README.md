@@ -1,1 +1,71 @@
-# android-game
+# Sparkbots
+
+An original robot-battling adventure for Android, in a colourful 8-bit style with
+chiptune music. Walk around the world, make friends with wild robots, battle mechanics
+and bosses, and stop Baron Volt from locking every robot in his tower.
+
+"Sparkbots" is a working name.
+
+## How to play
+
+- **D-pad**: walk (tap to turn, hold to walk). Hold **B** while walking to run.
+- **A**: talk, read signs, pick things up, choose in menus.
+- **B**: back / cancel. The phone's Back gesture also works as B.
+- **MENU**: team, bag, Robodex, save and settings.
+- In menus and battles you can also tap the options on the screen.
+
+### Robots
+- 12 robots in three weight classes, plus 2 legendaries:
+  - **Light**: fast and hard to hit (they dodge some attacks), but not very tough.
+  - **Middle**: a bit of both.
+  - **Heavy**: slow and never dodge, but very strong and tough.
+- Six power types in a circle. Each is strong against the next and weak against the one before:
+  HEAT > FROST > SPARK > MAGNET > IMPACT > SONIC > HEAT. A type also resists its own type.
+- Robots level up from battles and learn new moves. At the **Workshop** (MAC in every Repair Bay)
+  you can spend bolts on upgrade parts: CORE (HP), POWER, ARMOUR and SPEED, up to 5 each.
+- Battle a wild robot until it's tired, then offer it a **Link Chip** to make friends.
+  Robots beyond six go to the **Robot Dock** in the Repair Bay.
+
+### The adventure (3 stages)
+1. **Copper Meadow**: find the Miller's 3 mill gears, then beat Foreman Flint (Cog Badge).
+2. **Frostpine Woods**: beat the 3 mechanics so the ranger opens the bridge, then beat
+   Ranger Juniper (Pine Badge). The Crystal Cave hides the legendary AURORA-X.
+3. **Magma Ridge**: find 3 power cells for the tower guard, then beat Baron Volt at the top of
+   the Volt Tower (Volt Badge) and win the legendary SOLARION.
+
+The game saves when you change area, when you use a Repair Bay, when the app goes into the
+background, and from MENU > SAVE.
+
+## Install
+
+Open the [Releases page](https://github.com/minisonmars/android-game/releases) on your phone,
+download the latest `Sparkbots-v….apk` and open it. After that, updates come from inside the
+game: the title screen says when a new version is ready, and **SETTINGS > UPDATES** shows all
+versions with what changed.
+
+## How it's built
+
+- Native Android in Kotlin. No XML layouts and no Compose: everything is drawn in code on a
+  160 × 144 pixel screen that is scaled up with sharp pixels.
+- All art (tiles, people, robots, icons, the font) is drawn in code. Robots are built from parts
+  (body, head, eyes, top, arms, legs, colours), so adding new robots is just a new entry in `Dex`.
+- All music and sound effects are made in code by a small chiptune synthesiser
+  (two square waves, a triangle bass and a noise drum).
+- Built only by GitHub Actions (`.github/workflows/build.yml`): every push to `main` makes a
+  release with the APK and the notes from `CHANGELOG.md`.
+
+### Code layout (`app/src/main/java/com/sparkbots`)
+| File | What it does |
+| --- | --- |
+| `MainActivity.kt` | The screen, touch buttons, keys and the 60 fps loop |
+| `Game.kt` | Input, saving, title screen and starting a new game |
+| `Script.kt` | Step-by-step scripts (talking, questions, lists) |
+| `World.kt` | Walking around, people, doors, wild robots |
+| `Maps.kt` | Every map, who stands where, and the story |
+| `Battle.kt` | Battles, moves, types, making friends, levelling up |
+| `Screens.kt` | Menus: team, details, bag, shop, workshop, dock, Robodex, settings |
+| `Data.kt` | Types, classes, moves, robots, items and the save format |
+| `Art.kt` | Pixel art: tiles, people and the robot builder |
+| `Gfx.kt` | Colours, pixel font and drawing helpers |
+| `Audio.kt` | Chiptune music and sound effects |
+| `Updater.kt` | In-game updates from GitHub releases (same as Ben's other apps) |

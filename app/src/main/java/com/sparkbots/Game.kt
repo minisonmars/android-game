@@ -1,0 +1,305 @@
+package com.sparkbots
+
+import android.app.AlertDialog
+import android.content.Context
+import android.text.InputFilter
+import android.text.InputType
+import android.widget.EditText
+import org.json.JSONObject
+import java.io.File
+
+object Btn {
+    const val UP = 0; const val DOWN = 1; const val LEFT = 2; const val RIGHT = 3
+    const val A = 4; const val B = 5; const val START = 6
+    const val COUNT = 7
+}
+
+/** Button state, updated once per game frame from touch and keys. */
+class Input {
+    val touch = BooleanArray(Btn.COUNT)
+    val keys = BooleanArray(Btn.COUNT)
+    private val pulse = BooleanArray(Btn.COUNT)
+    private val now = BooleanArray(Btn.COUNT)
+    private val before = BooleanArray(Btn.COUNT)
+    private val frames = IntArray(Btn.COUNT)
+    private var pendingTapX = -1
+    private var pendingTapY = -1
+    var tapX = -1; private set
+    var tapY = -1; private set
+
+    /** A one-frame press (for the Back button). */
+    fun pulse(b: Int) { pulse[b] = true }
+    fun tap(x: Int, y: Int) { pendingTapX = x; pendingTapY = y }
+
+    fun tick() {
+        for (i in 0 until Btn.COUNT) {
+            before[i] = now[i]
+            now[i] = touch[i] || keys[i] || pulse[i]
+            pulse[i] = false
+            frames[i] = if (now[i]) frames[i] + 1 else 0
+        }
+        tapX = pendingTapX; tapY = pendingTapY
+        pendingTapX = -1; pendingTapY = -1
+    }
+
+    fun held(b: Int) = now[b]
+    fun pressed(b: Int) = now[b] && !before[b]
+    fun repeat(b: Int) = pressed(b) || (frames[b] >= 20 && frames[b] % 5 == 0)
+}
+
+class Game(val activity: MainActivity) {
+    val gfx = Gfx()
+    val input = Input()
+    val audio = Audio()
+    var player = Player()
+    val world = World(this)
+    private var runner: Runner? = null
+    val layers = ArrayList<(Gfx) -> Unit>()
+    var frame = 0L
+    var fade = 0f
+    var inWorld = false
+    var fastText = false
+    private val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val saveFile = File(activity.filesDir, "save.json")
+
+    init {
+        audio.musicOn = prefs.getBoolean("music", true)
+        audio.soundOn = prefs.getBoolean("sound", true)
+        fastText = prefs.getBoolean("fastText", false)
+        this.run { titleScreen() }
+    }
+
+    fun run(s: Script) { runner = Runner(s) }
+    val busy get() = runner != null
+
+    fun tick() {
+        input.tick()
+        frame++
+        val r = runner
+        if (r != null) {
+            if (r.update(this)) { if (runner === r) runner = null; layers.clear() }
+        } else if (inWorld) world.update()
+        if (inWorld) player.playFrames++
+    }
+
+    fun draw() {
+        val s = gfx
+        if (inWorld) world.draw(s) else s.clear(Pal.INK)
+        for (l in layers) l(s)
+        runner?.draw(this, s)
+        if (fade > 0f) s.rect(0, 0, Gfx.W, Gfx.H, ((fade.coerceIn(0f, 1f) * 255).toInt() shl 24) or 0x101018)
+    }
+
+    fun tapAt(x: Int, y: Int, w: Int, h: Int): Boolean =
+        input.tapX >= x && input.tapX < x + w && input.tapY >= y && input.tapY < y + h
+
+    /** Which row of a list was tapped, or -1. */
+    fun tapIn(x: Int, y: Int, w: Int, h: Int, rowH: Int): Int =
+        if (tapAt(x, y, w, h)) (input.tapY - y) / rowH else -1
+
+    // ---------- Saving ----------
+
+    fun hasSave() = saveFile.exists()
+
+    fun save(): Boolean = try {
+        val tmp = File(activity.filesDir, "save.tmp")
+        tmp.writeText(player.toJson().toString())
+        tmp.renameTo(saveFile)
+    } catch (e: Exception) { false }
+
+    /** Saves quietly when it's safe (walking around, not in the middle of something). */
+    fun autosave() { if (inWorld && player.team.isNotEmpty()) save() }
+
+    fun load(): Boolean = try {
+        player = Player.fromJson(JSONObject(saveFile.readText()))
+        true
+    } catch (e: Exception) { false }
+
+    fun saveSettings() {
+        prefs.edit().putBoolean("music", audio.musicOn).putBoolean("sound", audio.soundOn)
+            .putBoolean("fastText", fastText).apply()
+        if (!audio.musicOn) audio.play(null) else if (inWorld) audio.play(world.map.song)
+    }
+
+    fun openUpdates() = Updater.showDialog(activity)
+
+    fun onPause() {
+        if (inWorld && !busy) save()
+        audio.pause()
+    }
+
+    // ---------- Title and new game ----------
+
+    private suspend fun SequenceScope<Step>.titleScreen() {
+        act { it.audio.play(Song.TITLE) }
+        while (true) {
+            val t = Title()
+            yield(t)
+            when (t.answer) {
+                Title.CONTINUE -> {
+                    if (!load()) { say("Sorry, the saved game couldn't be loaded."); continue }
+                    fadeOut()
+                    act { it.world.enter(it.player.map, it.player.x, it.player.y, it.player.dir) }
+                    fadeIn()
+                    return
+                }
+                Title.NEW -> {
+                    if (hasSave() && !yesNo("Start a new adventure? Your old saved game will be replaced.")) continue
+                    newGame()
+                    return
+                }
+                Title.SETTINGS -> settings(this@Game)
+            }
+        }
+    }
+
+    private suspend fun SequenceScope<Step>.newGame() {
+        fadeOut()
+        act { it.player = Player(); it.fade = 1f }
+        yield(Intro())
+        val name = NameStep()
+        yield(name)
+        act { it.player.name = name.result }
+        yield(Intro2(name.result))
+        act { it.world.enter("home", 7, 2, 0) }
+        fadeIn()
+        say("GRAN: Morning, ${player.name}! Professor Wren is waiting for you at the lab, the one with the blue roof.",
+            "GRAN: Today's the day you get your very own robot!")
+        act { it.save() }
+    }
+}
+
+/** The title screen with its menu. */
+class Title : Step() {
+    companion object { const val CONTINUE = 0; const val NEW = 1; const val SETTINGS = 2 }
+    var answer = NEW
+    private var c = 0
+    private var n = 0
+    private var options = listOf<Pair<String, Int>>()
+
+    override fun begin(g: Game) {
+        options = (if (g.hasSave()) listOf("CONTINUE" to CONTINUE) else emptyList()) + listOf("NEW GAME" to NEW, "SETTINGS" to SETTINGS)
+        c = 0; n = 0
+        g.fade = 0f
+        Updater.checkInBackground(g.activity)
+    }
+
+    override fun update(g: Game) {
+        n++
+        val i = g.input
+        if (i.repeat(Btn.UP)) { c = (c + options.size - 1) % options.size; g.audio.sfx(Sfx.BLIP) }
+        if (i.repeat(Btn.DOWN)) { c = (c + 1) % options.size; g.audio.sfx(Sfx.BLIP) }
+        val tap = g.tapIn(40, 92, 80, options.size * 11, 11)
+        if (tap in options.indices) { c = tap; answer = options[c].second; g.audio.sfx(Sfx.SELECT); done = true; return }
+        if (i.pressed(Btn.A) || i.pressed(Btn.START)) { answer = options[c].second; g.audio.sfx(Sfx.SELECT); done = true }
+    }
+
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.NAVY)
+        // Stars
+        for (k in 0 until 24) {
+            val x = (k * 53 + (n / 4)) % 160; val y = (k * 29) % 88
+            s.pixel(x, y, if ((k + n / 10) % 3 == 0) Pal.YELLOW else Pal.SKY)
+        }
+        // Logo
+        val title = "SPARKBOTS"
+        val x0 = 80 - title.length * 12 / 2
+        for ((i, ch) in title.withIndex()) {
+            val glyph = Font.glyph(ch) ?: continue
+            val bob = if (((n / 6) + i) % 9 == 0) -1 else 0
+            s.imageScaledTinted(glyph, x0 + i * 12 + 2, 14 + bob + 2, 10, 14, Pal.INK)
+            s.imageScaledTinted(glyph, x0 + i * 12, 14 + bob, 10, 14, if (i % 2 == 0) Pal.YELLOW else Pal.ORANGE)
+        }
+        s.textCentre("A ROBOT BATTLING ADVENTURE", 80, 34, Pal.SKY)
+        // Robots
+        val bounce = (n / 12) % 2
+        s.image(Art.robot(Dex.get(Dex.ZIPPIT)), 14, 44 + bounce)
+        s.image(Art.robot(Dex.get(Dex.GEARPUP)), 60, 44 + (1 - bounce))
+        s.image(Art.robot(Dex.get(Dex.FURNOX)), 106, 44 + bounce)
+        // Menu
+        for ((k, o) in options.withIndex()) {
+            val y = 92 + k * 11
+            if (k == c) s.cursor(48, y, Pal.YELLOW)
+            s.text(o.first, 56, y, Pal.WHITE)
+        }
+        val v = Updater.available(g.activity)
+        if (v != null) {
+            s.rect(0, 124, 160, 11, Pal.ORANGE)
+            s.textCentre("VERSION $v IS READY", 80, 126, Pal.INK)
+            s.textCentre("SETTINGS > UPDATES", 80, 136, Pal.ORANGE)
+        } else s.textCentre("VERSION " + Updater.installedVersion(g.activity), 80, 134, Pal.GREY)
+    }
+}
+
+/** Professor Wren's welcome, on a dark screen. */
+class Intro : Step() {
+    private val say = Say("PROF WREN: Hello there! Welcome to the land of SPARKBOTS, where friendly robots live everywhere. " +
+        "I'm PROFESSOR WREN. I study robots! Before we begin... what's your name?")
+    override fun begin(g: Game) { g.fade = 0f; g.audio.play(Song.TOWN); say.start(g) }
+    override fun update(g: Game) { say.update(g); if (say.done) done = true }
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.INK)
+        s.imageScaled(Art.person(Outfits.PROF, 0, 0), 64, 30, 32, 32)
+        say.draw(g, s)
+    }
+}
+
+class Intro2(val name: String) : Step() {
+    private val say = Say("PROF WREN: $name! What a great name. Robots can be your friends, your team mates and your helpers. " +
+        "Let's find you a robot of your own. Your adventure starts now!")
+    override fun begin(g: Game) { say.start(g) }
+    override fun update(g: Game) { say.update(g); if (say.done) done = true }
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.INK)
+        s.imageScaled(Art.person(Art.HERO, 0, 0), 64, 30, 32, 32)
+        say.draw(g, s)
+    }
+}
+
+/** Choose a name from a list, or type one. */
+class NameStep : Step() {
+    var result = "SAM"
+    private val names = listOf("SAM", "ALEX", "JO", "KIT", "TYPE MY OWN")
+    private var c = 0
+    private var waiting = false
+
+    override fun begin(g: Game) { c = 0; waiting = false }
+
+    override fun update(g: Game) {
+        if (waiting) return
+        val i = g.input
+        if (i.repeat(Btn.UP)) { c = (c + names.size - 1) % names.size; g.audio.sfx(Sfx.BLIP) }
+        if (i.repeat(Btn.DOWN)) { c = (c + 1) % names.size; g.audio.sfx(Sfx.BLIP) }
+        val tap = g.tapIn(40, 40, 80, names.size * 12, 12)
+        if (tap in names.indices) c = tap
+        if (tap in names.indices || i.pressed(Btn.A)) {
+            g.audio.sfx(Sfx.SELECT)
+            if (c < names.size - 1) { result = names[c]; done = true; return }
+            waiting = true
+            val edit = EditText(g.activity).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                filters = arrayOf(InputFilter.LengthFilter(8))
+                hint = "Up to 8 letters"
+            }
+            AlertDialog.Builder(g.activity).setTitle("Your name").setView(edit)
+                .setPositiveButton("OK") { _, _ ->
+                    val t = edit.text.toString().uppercase().filter { it.isLetterOrDigit() || it == ' ' }.trim().take(8)
+                    if (t.isNotEmpty()) { result = t; done = true } else waiting = false
+                }
+                .setNegativeButton("Cancel") { _, _ -> waiting = false }
+                .setOnCancelListener { waiting = false }
+                .show()
+        }
+    }
+
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.INK)
+        s.box(30, 20, 100, 16 + names.size * 12 + 8)
+        s.textCentre("YOUR NAME?", 80, 26)
+        for ((k, nm) in names.withIndex()) {
+            val y = 42 + k * 12
+            if (k == c) s.cursor(38, y)
+            s.text(nm, 46, y)
+        }
+    }
+}
