@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.26
+
 - Three new stages! The adventure now carries on after Baron Volt, with 6 badges in all
 - Stage 4: the road east of Emberton opens onto SALTSPRAY SHORE and the harbour town of PORT COGWELL. Clear the Rust Raiders off the docks, then battle CAPTAIN MARLA for the PORT BADGE
 - Stage 5: sail to SPROCKET ISLE, explore RUSTLEAF JUNGLE, solve the lever puzzle and the stone guardian's quiz in the CLOCKWORK RUINS, then battle DR FUSE for the GEAR BADGE
