@@ -5,6 +5,12 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- Your rival now runs up to you and says hello before every rival battle, then heads off afterwards
+- No more pause before the text after boss and badge battles (jingles now play while the text shows)
+- New gadget rules: LIGHT robots carry 1 SMALL gadget, MIDDLE robots 1 of any size, HEAVY robots 2 (V3 still adds 1 more slot)
+- 10 new vehicle robots: COPTOPS the helicopter, DIGDOZER, LOCOMOTO the train, SUBMARIX, MOONROVER, SKITTLEG, BLASTOFF the rocket, SIRENIX the patrol car, TANKTON and WINGLET the plane
+- Lots of new robot parts (car, jet, barrel and rocket bodies, TV and cockpit heads, propellers, sirens, claws, wings, drills, spider legs, skis and tank tracks), and the newer robots now use them
+- Dev mode: lists keep their place after you pick something, and new options to set a robot to V1, V2 or V3, fit any gadget, or remove gadgets
 - (nothing yet)
 
 ## v0.1.20

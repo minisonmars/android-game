@@ -231,4 +231,5 @@ suspend fun SequenceScope<Step>.act(fn: (Game) -> Unit) = yield(Do(fn))
 suspend fun SequenceScope<Step>.fadeOut() = yield(Fade(true))
 suspend fun SequenceScope<Step>.fadeIn() = yield(Fade(false))
 suspend fun SequenceScope<Step>.pick(p: Picker): Int { yield(p); return p.answer }
-suspend fun SequenceScope<Step>.jingle(song: Song) { yield(Do { it.audio.jingle(song) }); yield(WaitMusic()) }
+/** Plays a jingle. The text carries on straight away, so there's no pause while it plays. */
+suspend fun SequenceScope<Step>.jingle(song: Song) { yield(Do { it.audio.jingle(song) }) }

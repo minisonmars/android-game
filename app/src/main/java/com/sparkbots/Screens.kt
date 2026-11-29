@@ -339,13 +339,13 @@ private fun moveLine(m: Move) = when (m.kind) {
 suspend fun SequenceScope<Step>.gadgetShop(g: Game) {
     val p = g.player
     val tier = workshopTier(g)
-    if (tier == 1) say("MAC: Gadgets give a new move and a stat boost. Light robots carry 1, middle 2, heavy 3. Bigger gadgets are sold in later towns.")
+    if (tier == 1) say("MAC: Gadgets give a new move and a stat boost. Light robots carry 1 SMALL gadget, middle robots 1 of any size, heavy robots 2. Bigger gadgets are sold in later towns.")
     while (true) {
         val t = pickTeam(g, "GADGETS FOR WHO?", true)
         if (t < 0) return
         val r = p.team[t]
         while (true) {
-            val n = r.slots
+            val n = maxOf(r.slots, r.gear.size)
             val pk = Picker("${r.name}  SLOTS ${r.gear.size}/$n", { n + 1 }, rowH = 14, header = 18,
                 footer = { s, i ->
                     s.box(0, 108, 160, 36)
@@ -391,14 +391,16 @@ suspend fun SequenceScope<Step>.gadgetShop(g: Game) {
             ) { s, k, x, y, _ ->
                 val gd = list[k]
                 val owned = r.gear.any { it.first.id == gd.id }
+                val fits = r.canCarry(gd)
                 s.image(Art.gadgetIcon(gd.icon), x, y + 1)
-                s.text(gd.name, x + 13, y + 2, if (owned) Pal.DARKGREY else Pal.INK)
-                s.textRight(if (owned) "FITTED" else "${gd.price}", 152, y + 2, Pal.DARKGREY)
+                s.text(gd.name, x + 13, y + 2, if (owned || !fits) Pal.GREY else Pal.INK)
+                s.textRight(if (owned) "FITTED" else if (!fits) "TOO BIG" else "${gd.price}", 152, y + 2, Pal.DARKGREY)
             }
             shop.footerH = 40
             val k = pick(shop)
             if (k < 0) continue
             val gd = list[k]
+            if (!r.canCarry(gd)) { say("MAC: That's too big for a LIGHT robot. It'd fall flat on its face! Light robots can only carry SMALL gadgets."); continue }
             if (r.gear.any { it.first.id == gd.id }) { say("MAC: It's already got one of those. Two would just look silly."); continue }
             if (p.bolts < gd.price) { g.audio.sfx(Sfx.ERROR); say("MAC: That's ${gd.price} bolts. Your pockets say no."); continue }
             yield(PushLayer { s -> shop.draw(g, s) })

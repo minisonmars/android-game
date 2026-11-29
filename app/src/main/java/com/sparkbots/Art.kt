@@ -487,9 +487,9 @@ object Art {
         val sec = L.second
 
         // Body box sizes (in a 40-pixel design space, then scaled)
-        val bw = sc(when (L.body) { 0 -> 22f; 1 -> 22f; 2 -> 16f; else -> 28f })
-        val bh = sc(when (L.body) { 0 -> 15f; 1 -> 16f; 2 -> 18f; else -> 13f })
-        val legH = sc(when (L.legs) { 0 -> 7f; 1 -> 6f; 2 -> 7f; else -> 6f })
+        val bw = sc(when (L.body) { 0 -> 22f; 1 -> 22f; 2 -> 16f; 4 -> 30f; 5 -> 28f; 6 -> 18f; 7 -> 24f; else -> 28f })
+        val bh = sc(when (L.body) { 0 -> 15f; 1 -> 16f; 2 -> 18f; 4 -> 10f; 5 -> 12f; 6 -> 17f; 7 -> 17f; else -> 13f })
+        val legH = sc(when (L.legs) { 0 -> 7f; 1 -> 6f; 2 -> 7f; 4 -> 8f; 5 -> 9f; 6 -> 6f; 7 -> 9f; else -> 6f })
         val bodyBottom = ground - legH
         val bodyTop = bodyBottom - bh
         val left = cx - bw / 2
@@ -514,6 +514,32 @@ object Art {
                 p.rect((left - 1).toInt(), bodyBottom.toInt(), (bw + 2).toInt(), legH.toInt(), Pal.DARKGREY)
                 var x = left
                 while (x < left + bw) { p.rect(x.toInt(), (bodyBottom + 1).toInt(), 1, (legH - 2).toInt().coerceAtLeast(1), Pal.GREY); x += 3 }
+            }
+            4 -> for (k in 0 until 4) { // spider legs
+                val sx = cx + (k - 1.5f) * bw / 4
+                val ex = cx + (k - 1.5f) * bw / 2.4f
+                val steps = legH.toInt().coerceAtLeast(2)
+                for (j in 0..steps) p.rect((sx + (ex - sx) * j / steps).toInt(), (bodyBottom + j).toInt().coerceAtMost(ground.toInt()), 2, 1, Pal.DARKGREY)
+                p.rect((ex - 1).toInt(), (ground - 1).toInt(), 3, 1, sec)
+            }
+            5 -> { // one big wheel
+                val r = legH * 0.6f + 1
+                p.rect((cx - 1).toInt(), bodyBottom.toInt(), 2, (legH - r).toInt().coerceAtLeast(1), Pal.DARKGREY)
+                p.ellipse(cx, ground - r, r, r, Pal.DARKGREY)
+                p.ellipse(cx, ground - r, r * 0.5f, r * 0.5f, sec)
+            }
+            6 -> { // skis
+                for (lx in listOf(cx - bw / 4, cx + bw / 4)) p.rect((lx - 1).toInt(), bodyBottom.toInt(), 2, (legH - 2).toInt().coerceAtLeast(1), Pal.DARKGREY)
+                p.rect((left - 3).toInt(), (ground - 2).toInt(), (bw + 6).toInt(), 2, sec)
+                p.set((left + bw + 3).toInt(), (ground - 3).toInt(), sec)
+            }
+            7 -> { // big tank tracks
+                val tw = bw + sc(6f)
+                p.rect((cx - tw / 2).toInt(), bodyBottom.toInt(), tw.toInt(), legH.toInt(), Pal.INK)
+                p.rect((cx - tw / 2 + 1).toInt(), (bodyBottom + 1).toInt(), (tw - 2).toInt(), (legH - 2).toInt().coerceAtLeast(1), Pal.DARKGREY)
+                val r = (legH / 2 - 1).coerceAtLeast(1f)
+                var x = cx - tw / 2 + r + 1
+                while (x < cx + tw / 2 - r) { p.ellipse(x, bodyBottom + legH / 2, r, r, Pal.GREY); x += r * 2 + 1 }
             }
             else -> {
                 p.rect((cx - bw / 4).toInt(), bodyBottom.toInt(), (bw / 2).toInt(), (legH / 2).toInt().coerceAtLeast(1), Pal.DARKGREY)
@@ -542,6 +568,30 @@ object Art {
                 p.rect(x0.toInt(), (armY - sc(2f)).toInt(), cw.toInt(), sc(9f).toInt(), dark)
                 p.rect(x0.toInt(), (armY - sc(2f)).toInt(), cw.toInt(), 2, sec)
             }
+            4 -> for (side in listOf(-1, 1)) { // claws
+                val aw = sc(6f).coerceAtLeast(3f)
+                val x0 = if (side < 0) left - aw else left + bw
+                p.rect(x0.toInt(), armY.toInt(), aw.toInt(), 2, Pal.DARKGREY)
+                val tip = if (side < 0) x0 - 2 else x0 + aw
+                p.rect(tip.toInt(), (armY - 2).toInt(), 3, 2, sec)
+                p.rect(tip.toInt(), (armY + 2).toInt(), 3, 2, sec)
+            }
+            5 -> for (side in listOf(-1, 1)) { // wings
+                val ww = sc(11f).coerceAtLeast(5f)
+                for (j in 0 until ww.toInt()) {
+                    val x = if (side < 0) left - j - 1 else left + bw + j
+                    val hgt = ((ww - j) * 0.5f).toInt().coerceAtLeast(1)
+                    p.rect(x.toInt(), (armY + j * 0.3f).toInt(), 1, hgt, if (j % 4 == 3) dark else sec)
+                }
+            }
+            6 -> for (side in listOf(-1, 1)) { // drills
+                val dw = sc(9f).coerceAtLeast(4f)
+                for (j in 0 until dw.toInt()) {
+                    val x = if (side < 0) left - j - 1 else left + bw + j
+                    val hgt = (sc(6f) * (1f - j / dw)).toInt().coerceAtLeast(1)
+                    p.rect(x.toInt(), (armY + sc(3f) - hgt / 2f).toInt(), 1, hgt, if (j % 2 == 0) Pal.GREY else Pal.LIGHTGREY)
+                }
+            }
         }
 
         // Body
@@ -549,6 +599,32 @@ object Art {
             1 -> {
                 p.ellipse(cx, bodyTop + bh / 2, bw / 2, bh / 2, main)
                 p.ellipse(cx - bw / 6, bodyTop + bh / 3, bw / 5, bh / 6, light)
+            }
+            4 -> { // car
+                p.rect(left.toInt(), bodyTop.toInt(), bw.toInt(), bh.toInt(), main)
+                p.rect((left + bw * 0.2f).toInt(), (bodyTop - sc(3f)).toInt(), (bw * 0.6f).toInt(), sc(4f).toInt().coerceAtLeast(2), main)
+                p.rect((left + bw * 0.25f).toInt(), (bodyTop - sc(2f)).toInt(), (bw * 0.5f).toInt(), sc(2f).toInt().coerceAtLeast(1), Pal.SKY)
+                p.rect(left.toInt(), (bodyTop + 2).toInt(), 2, 2, Pal.YELLOW)
+                p.rect((left + bw - 2).toInt(), (bodyTop + 2).toInt(), 2, 2, Pal.RED)
+                p.rect(left.toInt(), (bodyBottom - 2).toInt(), bw.toInt(), 2, dark)
+            }
+            5 -> { // jet
+                p.ellipse(cx, bodyTop + bh / 2, bw / 2, bh / 2, main)
+                p.ellipse(cx + bw / 6, bodyTop + bh / 3, bw / 5, bh / 6, light)
+                for (j in 0 until sc(8f).toInt()) p.rect((left + 1).toInt(), (bodyTop - j).toInt(), (sc(6f) - j * 0.6f).toInt().coerceAtLeast(1), 1, sec)
+            }
+            6 -> { // barrel
+                p.rect(left.toInt(), (bodyTop + 2).toInt(), bw.toInt(), (bh - 4).toInt(), main)
+                p.ellipse(cx, bodyTop + 2, bw / 2, 2.5f, light)
+                p.ellipse(cx, bodyBottom - 2, bw / 2, 2.5f, dark)
+                p.rect(left.toInt(), (bodyTop + bh / 2).toInt(), bw.toInt(), 1, dark)
+            }
+            7 -> { // pyramid / rocket
+                for (j in 0 until bh.toInt()) {
+                    val w = bw * (0.3f + 0.7f * j / bh)
+                    p.rect((cx - w / 2).toInt(), (bodyTop + j).toInt(), w.toInt().coerceAtLeast(1), 1, if (j < 2) light else main)
+                }
+                p.rect((cx - bw / 2).toInt(), (bodyBottom - 2).toInt(), bw.toInt(), 2, dark)
             }
             else -> {
                 p.rect(left.toInt(), bodyTop.toInt(), bw.toInt(), bh.toInt(), main)
@@ -564,8 +640,8 @@ object Art {
         if (s.legendary) p.ellipse(cx, bodyTop + bh * 0.62f, panelW / 3, panelH / 3, L.eye)
 
         // Head
-        val hw = sc(when (L.head) { 0 -> 18f; 1 -> 18f; 2 -> 0f; else -> 20f })
-        val hh = sc(when (L.head) { 0 -> 12f; 1 -> 12f; 2 -> 0f; else -> 11f })
+        val hw = sc(when (L.head) { 0 -> 18f; 1 -> 18f; 2 -> 0f; 4 -> 20f; 5 -> 12f; 6 -> 16f; else -> 20f })
+        val hh = sc(when (L.head) { 0 -> 12f; 1 -> 12f; 2 -> 0f; 4 -> 14f; 5 -> 14f; 6 -> 11f; else -> 11f })
         val headBottom = if (L.head == 2) bodyTop + bh * 0.45f else bodyTop + 1
         val headTop = if (L.head == 2) bodyTop else headBottom - hh
         val eyeCy: Float
@@ -581,6 +657,23 @@ object Art {
                 eyeCy = headBottom - hh * 0.45f
             }
             2 -> eyeCy = bodyTop + bh * 0.25f
+            4 -> { // TV screen
+                p.rect((cx - hw / 2).toInt(), headTop.toInt(), hw.toInt(), hh.toInt(), dark)
+                p.rect((cx - hw / 2 + 2).toInt(), (headTop + 2).toInt(), (hw - 4).toInt(), (hh - 4).toInt(), Pal.mix(L.eye, Pal.WHITE, 0.3f))
+                p.rect((cx + hw / 2 - 3).toInt(), (headTop + hh - 2).toInt(), 1, 1, Pal.RED)
+                eyeCy = headTop + hh * 0.45f
+            }
+            5 -> { // bucket
+                p.rect((cx - hw / 2).toInt(), headTop.toInt(), hw.toInt(), hh.toInt(), main)
+                p.rect((cx - hw / 2 - 1).toInt(), headTop.toInt(), (hw + 2).toInt(), 2, dark)
+                p.rect((cx - hw / 2 + 1).toInt(), (headTop + 2).toInt(), 1, (hh - 3).toInt(), light)
+                eyeCy = headTop + hh * 0.5f
+            }
+            6 -> { // glass cockpit
+                p.ellipse(cx, headBottom, hw / 2, hh, Pal.mix(Pal.SKY, Pal.WHITE, 0.2f))
+                p.ellipse(cx - hw / 5, headBottom - hh * 0.65f, hw / 8, hh / 6, Pal.WHITE)
+                eyeCy = headBottom - hh * 0.4f
+            }
             else -> {
                 for (j in 0 until hh.toInt()) {
                     val t = j / hh
@@ -616,11 +709,41 @@ object Art {
                 }
                 p.set(cx.toInt(), (topY - sc(2f)).toInt(), L.eye)
             }
+            5 -> { // propeller
+                val pw = sc(22f)
+                p.rect(cx.toInt(), (topY - sc(4f)).toInt(), 1, sc(4f).toInt().coerceAtLeast(2), Pal.DARKGREY)
+                p.rect((cx - pw / 2).toInt(), (topY - sc(5f)).toInt(), pw.toInt(), 1, Pal.GREY)
+                p.rect((cx - 1).toInt(), (topY - sc(5f) - 1).toInt(), 3, 2, sec)
+            }
+            6 -> { // siren light
+                p.rect((cx - sc(4f)).toInt(), (topY - sc(3f)).toInt(), sc(4f).toInt().coerceAtLeast(2), sc(3f).toInt().coerceAtLeast(2), Pal.RED)
+                p.rect(cx.toInt(), (topY - sc(3f)).toInt(), sc(4f).toInt().coerceAtLeast(2), sc(3f).toInt().coerceAtLeast(2), Pal.BLUE)
+            }
+            7 -> for (side in listOf(-1, 1)) { // pointy ears
+                val ex = cx + side * sc(6f)
+                val eh = sc(6f).toInt().coerceAtLeast(3)
+                for (j in 0 until eh) p.rect((ex - (eh - j) / 3f).toInt(), (topY - eh + j).toInt(), ((eh - j) * 2 / 3).coerceAtLeast(1), 1, sec)
+            }
+            8 -> for (k in -2..2) { // spiky crest
+                val h = (sc(6f) - kotlin.math.abs(k) * sc(1.2f)).toInt().coerceAtLeast(1)
+                p.rect((cx + k * sc(2.5f)).toInt(), (topY - h).toInt(), 2, h, sec)
+            }
         }
 
         // Eyes
         val ew = if (L.head == 2) bw else hw
         when (L.eyes) {
+            3 -> for (dx in listOf(-ew * 0.28f, 0f, ew * 0.28f)) { // three little eyes
+                val r = sc(2.2f).coerceAtLeast(1.3f)
+                p.ellipse(cx + dx, eyeCy, r, r, Pal.WHITE)
+                p.ellipse(cx + dx, eyeCy, r * 0.5f, r * 0.5f, L.eye)
+            }
+            4 -> for (dx in listOf(-ew * 0.22f, ew * 0.22f)) { // goggles
+                val r = sc(3.6f).coerceAtLeast(2f)
+                p.ellipse(cx + dx, eyeCy, r, r, Pal.DARKGREY)
+                p.ellipse(cx + dx, eyeCy, r * 0.7f, r * 0.7f, L.eye)
+                p.set((cx + dx - r * 0.3f).toInt(), (eyeCy - r * 0.3f).toInt(), Pal.WHITE)
+            }
             0 -> for (dx in listOf(-ew * 0.22f, ew * 0.22f)) {
                 val r = sc(3f).coerceAtLeast(1.6f)
                 p.ellipse(cx + dx, eyeCy, r, r, Pal.WHITE)

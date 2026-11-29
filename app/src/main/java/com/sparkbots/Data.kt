@@ -157,37 +157,68 @@ object Dex {
         // Wave 2: original robots that nod to classic kinds of film and game robots.
         Species(15, "COMPACTO", PType.IMPACT, WClass.LIGHT, 40, 54, 44, 80,
             listOf(1 to "bonk", 1 to "polish", 7 to "dash", 12 to "piston", 20 to "oilup", 28 to "gearcrush"),
-            Look(0, 0, 0, 0, 1, 2, Pal.TAN, Pal.BROWN), 180, 56, "Tidies up rubbish into neat little cubes. Keeps the shiny bits."),
+            Look(0, 5, 4, 0, 4, 7, Pal.TAN, Pal.BROWN), 180, 56, "Tidies up rubbish into neat little cubes. Keeps the shiny bits."),
         Species(16, "BLEEPDOME", PType.SPARK, WClass.LIGHT, 38, 50, 42, 88,
             listOf(1 to "beep", 1 to "zap", 6 to "fizz", 11 to "sparkshot", 19 to "overclock", 27 to "thunder"),
-            Look(1, 1, 2, 1, 0, 1, Pal.WHITE, Pal.BLUE), 190, 55, "Talks only in bleeps and whistles. Everyone understands it anyway."),
+            Look(6, 1, 2, 1, 0, 1, Pal.WHITE, Pal.BLUE), 190, 55, "Talks only in bleeps and whistles. Everyone understands it anyway."),
         Species(17, "PROTOCOG", PType.SONIC, WClass.MIDDLE, 54, 58, 60, 62,
             listOf(1 to "beep", 1 to "polish", 8 to "honk", 13 to "buzz", 20 to "oilup", 28 to "boom"),
             Look(2, 0, 0, 0, 1, 0, Pal.GOLD, Pal.TAN), 120, 64, "Speaks six million languages, and worries in all of them."),
         Species(18, "BIGBOLT", PType.IMPACT, WClass.HEAVY, 88, 86, 80, 26,
             listOf(1 to "bonk", 1 to "polish", 10 to "piston", 17 to "oilup", 25 to "gearcrush"),
-            Look(2, 1, 0, 0, 2, 0, Pal.GREY, Pal.DARKGREY), 50, 82, "A gentle giant from the sky. Loves comics and squirrels."),
+            Look(2, 1, 1, 0, 2, 0, Pal.GREY, Pal.DARKGREY), 50, 82, "A gentle giant from the sky. Loves comics and squirrels."),
         Species(19, "ROBOROVER", PType.MAGNET, WClass.LIGHT, 40, 52, 40, 88,
             listOf(1 to "tug", 1 to "dash", 7 to "honk", 12 to "magnobeam", 19 to "turbo", 27 to "ironstorm"),
-            Look(0, 3, 1, 1, 0, 1, Pal.GREY, Pal.PURPLE), 190, 55, "A loyal robot dog. Fetches bolts, but won't give them back."),
+            Look(0, 3, 0, 7, 0, 0, Pal.GREY, Pal.PURPLE), 190, 55, "A loyal robot dog. Fetches bolts, but won't give them back."),
         Species(20, "WHEELWARP", PType.HEAT, WClass.MIDDLE, 54, 66, 54, 70,
             listOf(1 to "puff", 1 to "dash", 8 to "turbo", 13 to "flamejet", 20 to "piston", 28 to "magmafist"),
-            Look(3, 3, 1, 3, 1, 1, Pal.RED, Pal.BLUE), 110, 66, "Folds up into a race car when it's in a hurry. Always in a hurry."),
+            Look(4, 3, 1, 3, 1, 1, Pal.RED, Pal.BLUE), 110, 66, "Folds up into a race car when it's in a hurry. Always in a hurry."),
         Species(21, "VALKYRIX", PType.SPARK, WClass.HEAVY, 80, 90, 76, 40,
             listOf(1 to "zap", 1 to "polish", 9 to "sparkshot", 16 to "overclock", 24 to "thunder"),
-            Look(0, 3, 1, 3, 3, 3, Pal.WHITE, Pal.BLUE, Pal.YELLOW), 40, 86, "A giant battle suit with a tiny, very brave pilot robot inside."),
+            Look(0, 6, 1, 3, 3, 3, Pal.WHITE, Pal.BLUE, Pal.YELLOW), 40, 86, "A giant battle suit with a tiny, very brave pilot robot inside."),
         Species(22, "DUSTDISC", PType.FROST, WClass.LIGHT, 36, 46, 44, 94,
             listOf(1 to "chill", 1 to "dash", 6 to "frostbite", 11 to "icespike", 18 to "turbo", 26 to "blizzard"),
-            Look(1, 2, 0, 0, 0, 1, Pal.SKY, Pal.DARKGREY), 200, 52, "Zooms round floors hoovering up crumbs. Bumps into everything."),
+            Look(1, 2, 3, 0, 0, 1, Pal.SKY, Pal.DARKGREY), 200, 52, "Zooms round floors hoovering up crumbs. Bumps into everything."),
         Species(23, "SCREENIE", PType.SONIC, WClass.MIDDLE, 56, 60, 56, 64,
             listOf(1 to "beep", 1 to "fizz", 8 to "honk", 12 to "buzz", 19 to "sparkshot", 27 to "boom"),
-            Look(0, 0, 2, 2, 1, 0, Pal.TEAL, Pal.PINK), 120, 64, "Its face is a TV. It shows cartoons when it's happy."),
+            Look(0, 4, 0, 2, 1, 0, Pal.TEAL, Pal.PINK), 120, 64, "Its face is a TV. It shows cartoons when it's happy."),
         Species(24, "PUNCHTRON", PType.IMPACT, WClass.MIDDLE, 56, 72, 56, 60,
             listOf(1 to "bonk", 1 to "dash", 7 to "polish", 12 to "piston", 19 to "turbo", 27 to "gearcrush"),
-            Look(0, 0, 1, 0, 2, 0, Pal.RED, Pal.BLUE), 110, 66, "A retired boxing robot. Still bounces on its toes."),
+            Look(0, 0, 1, 8, 2, 0, Pal.RED, Pal.BLUE), 110, 66, "A retired boxing robot. Still bounces on its toes."),
         Species(25, "GLACIOMECH", PType.FROST, WClass.HEAVY, 86, 82, 86, 26,
             listOf(1 to "chill", 1 to "polish", 9 to "icespike", 16 to "frostbite", 24 to "blizzard"),
-            Look(3, 0, 1, 2, 3, 2, Pal.WHITE, Pal.SKY), 50, 82, "Built to dig through glaciers. Now it mostly makes snow cones.")
+            Look(3, 0, 4, 0, 6, 7, Pal.WHITE, Pal.SKY), 50, 82, "Built to dig through glaciers. Now it mostly makes snow cones."),
+        // Wave 3: robots that are also vehicles
+        Species(26, "COPTOPS", PType.SONIC, WClass.LIGHT, 36, 50, 38, 94,
+            listOf(1 to "beep", 1 to "dash", 7 to "honk", 12 to "buzz", 19 to "turbo", 27 to "boom"),
+            Look(5, 6, 0, 5, 0, 6, Pal.ORANGE, Pal.DARKGREY), 190, 55, "A little helicopter bot. Its propeller goes WHUP WHUP WHUP when it's excited."),
+        Species(27, "DIGDOZER", PType.IMPACT, WClass.HEAVY, 86, 88, 82, 24,
+            listOf(1 to "bonk", 1 to "polish", 10 to "piston", 17 to "oilup", 25 to "gearcrush"),
+            Look(4, 0, 4, 0, 6, 7, Pal.YELLOW, Pal.DARKGREY), 50, 82, "Digs tunnels for fun. Has never once found the other side of the world."),
+        Species(28, "LOCOMOTO", PType.HEAT, WClass.HEAVY, 84, 86, 80, 30,
+            listOf(1 to "puff", 1 to "bonk", 9 to "flamejet", 16 to "turbo", 24 to "magmafist"),
+            Look(6, 5, 0, 0, 0, 7, Pal.RED, Pal.GOLD), 50, 82, "A steam train robot. Says CHOO CHOO instead of hello. Every time."),
+        Species(29, "SUBMARIX", PType.FROST, WClass.MIDDLE, 58, 60, 62, 58,
+            listOf(1 to "chill", 1 to "tug", 8 to "frostbite", 13 to "icespike", 20 to "polish", 28 to "blizzard"),
+            Look(5, 6, 2, 5, 4, 3, Pal.TEAL, Pal.YELLOW), 120, 64, "A submarine bot from the icy lakes. Blows bubbles when it's thinking."),
+        Species(30, "MOONROVER", PType.MAGNET, WClass.MIDDLE, 56, 60, 62, 60,
+            listOf(1 to "tug", 1 to "beep", 8 to "polish", 13 to "magnobeam", 20 to "oilup", 28 to "ironstorm"),
+            Look(4, 4, 1, 2, 4, 4, Pal.LIGHTGREY, Pal.PURPLE), 120, 64, "Built to explore the moon. Got lost on the way and liked it here."),
+        Species(31, "SKITTLEG", PType.SPARK, WClass.LIGHT, 36, 54, 38, 90,
+            listOf(1 to "zap", 1 to "dash", 6 to "fizz", 11 to "sparkshot", 18 to "overclock", 26 to "thunder"),
+            Look(1, 2, 3, 1, 4, 4, Pal.YELLOW, Pal.NAVY), 190, 55, "Scuttles on eight thin legs. Totally harmless, but it does make people jump."),
+        Species(32, "BLASTOFF", PType.HEAT, WClass.LIGHT, 34, 58, 34, 96,
+            listOf(1 to "puff", 1 to "dash", 7 to "turbo", 12 to "flamejet", 20 to "fizz", 28 to "magmafist"),
+            Look(7, 6, 0, 3, 5, 3, Pal.WHITE, Pal.RED), 180, 56, "A pocket rocket. Counts down from ten before every single move."),
+        Species(33, "SIRENIX", PType.SONIC, WClass.MIDDLE, 56, 62, 58, 64,
+            listOf(1 to "beep", 1 to "bonk", 7 to "honk", 12 to "buzz", 20 to "dash", 27 to "boom"),
+            Look(4, 0, 1, 6, 1, 1, Pal.NAVY, Pal.WHITE), 120, 64, "A patrol car bot that keeps the roads tidy. NEE-NAW!"),
+        Species(34, "TANKTON", PType.MAGNET, WClass.HEAVY, 88, 82, 88, 22,
+            listOf(1 to "tug", 1 to "polish", 9 to "magnobeam", 17 to "oilup", 25 to "ironstorm"),
+            Look(4, 3, 1, 0, 3, 7, Pal.DARKGREEN, Pal.BROWN), 50, 82, "Rolls along very slowly and very proudly. Its cannons fire confetti."),
+        Species(35, "WINGLET", PType.SPARK, WClass.MIDDLE, 54, 62, 52, 72,
+            listOf(1 to "zap", 1 to "dash", 8 to "overclock", 12 to "sparkshot", 20 to "turbo", 28 to "thunder"),
+            Look(5, 1, 4, 0, 5, 1, Pal.SKY, Pal.WHITE), 110, 66, "A little aeroplane bot. Does loop-the-loops when nobody is watching.")
     )
     private val byId = all.associateBy { it.id }
     /** Robots built at the Custom Lab (ids from 100). Filled in when a save is loaded. */
@@ -200,6 +231,8 @@ object Dex {
     const val COMPACTO = 15; const val BLEEPDOME = 16; const val PROTOCOG = 17; const val BIGBOLT = 18
     const val ROBOROVER = 19; const val WHEELWARP = 20; const val VALKYRIX = 21; const val DUSTDISC = 22
     const val SCREENIE = 23; const val PUNCHTRON = 24; const val GLACIOMECH = 25
+    const val COPTOPS = 26; const val DIGDOZER = 27; const val LOCOMOTO = 28; const val SUBMARIX = 29; const val MOONROVER = 30
+    const val SKITTLEG = 31; const val BLASTOFF = 32; const val SIRENIX = 33; const val TANKTON = 34; const val WINGLET = 35
 }
 
 /** Upgrade slots bought at a Workshop. */
@@ -228,7 +261,9 @@ class Robot(val species: Species, var level: Int) {
 
     private val markMul get() = when (mark) { 2 -> 1.12f; 3 -> 1.25f; else -> 1f }
     fun gadgetBonus(s: Stat) = gear.filter { it.first.stat == s }.sumOf { it.first.bonus }
-    val slots get() = species.wclass.ordinal + 1 + (if (mark >= 3) 1 else 0)
+    /** Gadget slots: light 1 (small gadgets only), middle 1, heavy 2. V3 adds one more. */
+    val slots get() = (if (species.wclass == WClass.HEAVY) 2 else 1) + (if (mark >= 3) 1 else 0)
+    fun canCarry(g: Gadget) = species.wclass != WClass.LIGHT || g.small
 
     private fun calc(base: Int, s: Stat) =
         ((2 * base * level) / 100 * markMul).toInt() + 5 + upgrades[s.ordinal] * (2 + level / 8) + gadgetBonus(s)
@@ -302,7 +337,10 @@ class Robot(val species: Species, var level: Int) {
 
 /** Gadgets fitted at a Workshop. Each adds a move and a stat boost. [tier]: 1 Rivet, 2 Sparkton, 3 Emberton. */
 class Gadget(val id: String, val name: String, val price: Int, val tier: Int, val move: Move, val stat: Stat, val bonus: Int,
-             val melee: Boolean, val icon: Int, val desc: String)
+             val melee: Boolean, val icon: Int, val desc: String) {
+    /** Small gadgets are the only ones a LIGHT robot can carry. */
+    val small get() = tier == 1
+}
 
 object Gadgets {
     val all = listOf(

@@ -127,10 +127,59 @@ private val RIVAL_WIN = listOf(
     "#: ...You're ready. Go and get him. And come back in one piece, okay?"
 )
 
+/** Walks a person one tile at a time to (tx, ty). */
+class WalkNpc(val n: Npc, val tx: Int, val ty: Int) : Step() {
+    override fun update(g: Game) {
+        if (n.offX != 0) { n.offX += if (n.offX > 0) -2 else 2; return }
+        if (n.offY != 0) { n.offY += if (n.offY > 0) -2 else 2; return }
+        if (n.x == tx && n.y == ty) { done = true; return }
+        val (d, ddx, ddy) = when {
+            n.x < tx -> Triple(3, 1, 0); n.x > tx -> Triple(2, -1, 0)
+            n.y < ty -> Triple(0, 0, 1); else -> Triple(1, 0, -1)
+        }
+        n.dir = d; n.x += ddx; n.y += ddy
+        n.offX = -ddx * 16; n.offY = -ddy * 16
+    }
+}
+
+private val DX = intArrayOf(0, 0, -1, 1)
+private val DY = intArrayOf(1, -1, 0, 0)
+
+/** Your rival runs up to you from a few tiles away. Returns them, so they can walk off again later. */
+suspend fun SequenceScope<Step>.rivalArrives(g: Game): Npc? {
+    val w = g.world; val m = w.map; val p = g.player
+    for (dist in 4 downTo 2) for (d in listOf(0, 1, 2, 3)) {
+        val clear = (1..dist).all { k ->
+            val x = p.x + DX[d] * k; val y = p.y + DY[d] * k
+            m.walkable(m.tile(x, y, p)) && w.npcAt(x, y) == null
+        }
+        if (!clear) continue
+        val face = when (d) { 0 -> 1; 1 -> 0; 2 -> 3; else -> 2 }
+        val n = Npc("rival_walk", p.x + DX[d] * dist, p.y + DY[d] * dist, Outfits2.RIVAL, face, script = {})
+        m.npcs.add(n)
+        act { it.audio.sfx(Sfx.ENCOUNTER) }
+        say("${p.rival}: Hey! ${p.name}! Wait up!")
+        yield(WalkNpc(n, p.x + DX[d], p.y + DY[d]))
+        n.dir = face
+        p.dir = d
+        return n
+    }
+    return null
+}
+
+suspend fun SequenceScope<Step>.rivalLeaves(g: Game, n: Npc?) {
+    if (n == null) return
+    if (g.world.map.npcs.contains(n)) {
+        yield(WalkNpc(n, n.homeX, n.homeY))
+        act { it.world.map.npcs.remove(n) }
+    }
+}
+
 /** Battles your rival for the [n]th time (1 to 5). */
 suspend fun SequenceScope<Step>.rivalBattle(g: Game, n: Int, scene: Scene) {
     val p = g.player
     val name = p.rival
+    val walker = rivalArrives(g)
     for (l in RIVAL_HELLO[n - 1]) say(l.replace("#", name))
     val team = rivalTeam(p, n)
     val prize = 80 + 120 * n
@@ -143,11 +192,16 @@ suspend fun SequenceScope<Step>.rivalBattle(g: Game, n: Int, scene: Scene) {
         if (b.outcome != Outcome.WIN) say("$name: Ha! Told you mine was tougher!")
         say("$name: I'm going to be the best Sparkbot trainer in all of Voltaria. See you around, ${p.name}!")
         say("PROF WREN: Goodness, what a battle! I've repaired both your robots. Now, off you go!")
+        rivalLeaves(g, walker)
         act { it.autosave() }
         return
     }
     val won = fightRobots(g, BattleKind.TRAINER, name, Outfits2.RIVAL, team, RIVAL_WIN[n - 1].replace("#", name), prize, scene, doubles = n >= 3)
-    if (won) act { it.player.set("rival_$n"); it.autosave() }
+    if (won) {
+        act { it.player.set("rival_$n") }
+        rivalLeaves(g, walker)
+        act { it.autosave() }
+    }
 }
 
 // ---------- Rust Raiders ----------

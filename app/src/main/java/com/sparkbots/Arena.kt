@@ -44,11 +44,11 @@ private object Ladders {
         )
     )
     val POOL = listOf(
-        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.BLEEPDOME, Dex.DUSTDISC, Dex.COMPACTO),
+        listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.BLEEPDOME, Dex.DUSTDISC, Dex.COMPACTO, Dex.SKITTLEG, Dex.COPTOPS),
         listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK,
-            Dex.ROBOROVER, Dex.PROTOCOG, Dex.SCREENIE, Dex.PUNCHTRON),
+            Dex.ROBOROVER, Dex.PROTOCOG, Dex.SCREENIE, Dex.PUNCHTRON, Dex.SIRENIX, Dex.SUBMARIX, Dex.MOONROVER, Dex.WINGLET),
         listOf(Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK, Dex.FURNOX, Dex.BOOMBLOX, Dex.LODESTOMP,
-            Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX)
+            Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX, Dex.DIGDOZER, Dex.LOCOMOTO, Dex.TANKTON, Dex.BLASTOFF)
     )
     val BASE = listOf(7, 13, 19)
     val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 4), listOf(3, 3, 3, 4, 4))
@@ -60,7 +60,7 @@ private object Ladders {
         return (0 until SIZES[tier - 1][rung]).map { k ->
             val r = Robot(Dex.get(pool[k % pool.size]), if (k == SIZES[tier - 1][rung] - 1) lv + 1 else lv)
             if (tier >= 2 && rung >= 3) {
-                val gad = Gadgets.all.filter { it.tier <= tier }.random()
+                val gad = Gadgets.all.filter { it.tier <= tier && r.canCarry(it) }.random()
                 if (r.gear.size < r.slots) r.fit(gad)
             }
             if (tier >= 3 && rung == 4 && r.level >= 22) r.mark = 2
