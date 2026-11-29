@@ -10,7 +10,9 @@ object DevSpots {
         Triple("home", 7, 2), Triple("lab", 4, 6), Triple("rivet", 10, 7), Triple("route1", 10, 27),
         Triple("hills", 10, 29), Triple("sparkton", 9, 12), Triple("customlab", 4, 5), Triple("route2", 2, 9), Triple("cave", 6, 9),
         Triple("pass", 2, 7), Triple("emberton", 9, 12), Triple("flats", 10, 29), Triple("ridge", 9, 27), Triple("tower", 5, 10),
-        Triple("arena_rivet", 4, 5), Triple("arena_spark", 4, 5), Triple("arena_ember", 4, 5)
+        Triple("arena_rivet", 4, 5), Triple("arena_spark", 4, 5), Triple("arena_ember", 4, 5),
+        Triple("shore", 2, 6), Triple("port", 9, 9), Triple("arena_port", 4, 5), Triple("isle", 9, 11), Triple("jungle", 9, 27),
+        Triple("ruins", 8, 18), Triple("rock", 9, 9), Triple("fortress", 9, 19), Triple("hall", 5, 9)
     )
     /** Where each list's cursor was, so it stays put after you pick something. */
     var menuCursor = 0
@@ -152,13 +154,15 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
                 return true
             }
             "SKIP TO A STAGE" -> {
-                val a = ask("Skip to which stage? Earlier tasks and bosses count as done.", "STAGE 2", "STAGE 3", "THE END", "CANCEL")
-                if (a == 3) continue
+                val a = ask("Skip to which stage? Earlier tasks and bosses count as done.", "STAGE 2", "STAGE 3", "STAGE 4", "STAGE 5", "STAGE 6", "CANCEL")
+                if (a == 5) continue
                 val flags = mutableListOf("met_prof", "starter", "gear_1", "gear_2", "gear_3", "got_gear_1", "got_gear_2", "got_gear_3",
                     "gate1", "beat_flint", "badge_1", "beat_grunt1", "rival_1", "rival_2", "beat_raid2")
                 if (a >= 1) flags += listOf("woods_mo", "woods_jo", "woods_lu", "beat_mo", "beat_jo", "beat_lu", "gate2", "beat_juniper", "badge_2", "rival_3", "rival_4", "beat_vex")
                 if (a >= 2) flags += listOf("cell_1", "cell_2", "cell_3", "got_cell_1", "got_cell_2", "got_cell_3", "gate3",
                     "beat_zed", "beat_kay", "beat_baron", "badge_3", "champion", "beat_grunt3", "rival_5")
+                if (a >= 3) flags += listOf("beat_look1", "beat_pr1", "beat_pr2", "beat_bosun", "beat_marla", "badge_4")
+                if (a >= 4) flags += listOf("ruins_gate", "quiz_ok", "beat_jgrunt", "beat_fuse", "badge_5", "compass")
                 p.flags.addAll(flags)
                 if (p.team.isEmpty()) p.add(Robot(Dex.get(Dex.ZIPPIT), 5))
                 g.audio.sfx(Sfx.UP)

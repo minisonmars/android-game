@@ -116,10 +116,12 @@ class Game(val activity: MainActivity) {
 
     private suspend fun SequenceScope<Step>.smokeMap(spec: String) {
         testMode = true
-        val (_, id, x, y) = spec.split(":")
+        val parts = spec.split(":")
+        val (_, id, x, y) = parts
         player = Player().apply {
             add(Robot(Dex.get(Dex.IRONHULK), 30)); add(Robot(Dex.get(Dex.ZIPPIT), 30)); add(Robot(Dex.get(Dex.FURNOX), 30))
             listOf("met_prof", "starter", "gate1", "gate2", "gate3", "badge_1", "badge_2").forEach { set(it) }
+            parts.getOrNull(4)?.split(",")?.filter { it.isNotEmpty() }?.forEach { set(it) }
         }
         noWild = true
         if (id == "customlab") player.apply {

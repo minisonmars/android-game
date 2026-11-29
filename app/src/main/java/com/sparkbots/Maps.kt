@@ -134,22 +134,22 @@ object Maps {
         "cave" to "CRYSTAL CAVE", "emberton" to "EMBERTON", "bay_ember" to "REPAIR BAY", "ridge" to "MAGMA RIDGE",
         "tower" to "VOLT TOWER", "hills" to "COPPER HILLS", "pass" to "FROSTPINE PASS", "flats" to "CINDER FLATS",
         "customlab" to "CUSTOM LAB", "arena_rivet" to "RIVET ARENA", "arena_spark" to "SPARKTON ARENA", "arena_ember" to "EMBERTON ARENA"
-    )
+    ) + Stages.NAMES
 
     fun build(g: Game, id: String): GameMap {
-        val rows = ROWS[id] ?: ROWS.getValue("rivet")
-        val song = when (id) {
+        val rows = ROWS[id] ?: Stages.ROWS[id] ?: BAY.takeIf { id.startsWith("bay_") } ?: ARENA.takeIf { id.startsWith("arena_") } ?: ROWS.getValue("rivet")
+        val song = Stages.song(id) ?: when (id) {
             "rivet", "sparkton", "emberton", "home", "lab" -> Song.TOWN
             "bay_rivet", "bay_spark", "bay_ember", "arena_rivet", "arena_spark", "arena_ember" -> Song.TOWN
             "cave", "tower" -> Song.CAVE
             else -> Song.ROUTE
         }
-        val scene = when (id) {
+        val scene = Stages.scene(id) ?: when (id) {
             "route2", "pass" -> Scene.WOODS; "cave" -> Scene.CAVE; "ridge", "flats" -> Scene.RIDGE; "tower" -> Scene.TOWER
             "route1", "hills" -> Scene.MEADOW; else -> Scene.TOWN
         }
         val m = GameMap(id, NAMES[id] ?: id.uppercase(), song, scene, rows)
-        m.indoor = id in setOf("customlab", "home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower", "arena_rivet", "arena_spark", "arena_ember")
+        m.indoor = id in Stages.INDOOR || id in setOf("customlab", "home", "lab", "bay_rivet", "bay_spark", "bay_ember", "tower", "arena_rivet", "arena_spark", "arena_ember")
         val b = MB(g, m)
         when (id) {
             "home" -> home(b)
@@ -172,6 +172,7 @@ object Maps {
             "arena_rivet" -> { b.warp(4, 7, "rivet", 13, 16); b.warp(5, 7, "rivet", 14, 16); b.arena(1) }
             "arena_spark" -> { b.warp(4, 7, "sparkton", 14, 14); b.warp(5, 7, "sparkton", 15, 14); b.arena(2) }
             "arena_ember" -> { b.warp(4, 7, "emberton", 14, 14); b.warp(5, 7, "emberton", 15, 14); b.arena(3) }
+            else -> Stages.build(b, id)
         }
         return m
     }
@@ -435,8 +436,8 @@ object Maps {
             "T......QQQQQQ......T",
             "T......QQQQQQ......T",
             "T......#wDDw#......T",
-            "===========........T",
-            "===========........T",
+            "================G===",
+            "================G===",
             "T.S......==.AAAAAA.T",
             "T........==.AAAAAA.T",
             "T..*.....==.#wDDw#.T",
@@ -502,7 +503,7 @@ object Maps {
                 !p.has("starter") -> say("GRAN: Morning, ${p.name}! Professor Wren is waiting for you at the lab, the one with the blue roof.",
                     "GRAN: Today's the day you get your very own robot!")
                 !p.has("badge_1") -> say("GRAN: Your robot looks happy! If it gets tired, take it to the REPAIR BAY with the green roof.")
-                !p.has("champion") -> say("GRAN: I heard you've been beating bosses! I'm so proud of you, ${p.name}.")
+                !p.has("saved") -> say("GRAN: I heard you've been beating bosses! I'm so proud of you, ${p.name}.")
                 else -> say("GRAN: My grandchild, the Sparkbot Champion! Have a biscuit.")
             }
             if (p.has("starter") && !p.has("m_parcel")) {
@@ -540,6 +541,7 @@ object Maps {
                 !p.has("badge_1") -> say("PROF WREN: The MILLER in Copper Meadow needs help with his mill. Help him, and the gate to FOREMAN FLINT's yard will open.",
                     "PROF WREN: Beat FOREMAN FLINT and you can travel on to Sparkton!")
                 !p.has("champion") -> say("PROF WREN: BARON VOLT wants to collect every robot in the land for his tower. Three bosses stand in your way. I believe in you!")
+                !p.has("saved") -> say("PROF WREN: BOSS GRIMWRENCH is after the GREAT SPARK itself! Take the road east of Emberton to the coast. Be careful, ${p.name}.")
                 else -> say("PROF WREN: Champion ${p.name}! Thank you for saving the robots. More robots are waiting to be discovered, I'm sure of it!")
             }
         }
@@ -779,8 +781,11 @@ object Maps {
         warp(9, 8, "bay_ember", 4, 6); warp(10, 8, "bay_ember", 5, 6)
         warp(9, 0, "flats", 9, 30); warp(10, 0, "flats", 10, 30)
         warp(14, 13, "arena_ember", 4, 6); warp(15, 13, "arena_ember", 5, 6)
+        warp(19, 9, "shore", 1, 6); warp(19, 10, "shore", 1, 7)
+        m.gateFlag = "badge_3"
+        m.gateText = "A sign on the gate: ROAD TO THE COAST CLOSED BY ORDER OF BARON VOLT."
         sign(2, 11, "EMBERTON. Warm hearts, warmer rocks.")
-        sign(16, 14, "NORTH: CINDER FLATS, MAGMA RIDGE AND THE VOLT TOWER.")
+        sign(16, 14, "NORTH: CINDER FLATS, MAGMA RIDGE AND THE VOLT TOWER. EAST: SALTSPRAY SHORE.")
         talker("e1", 5, 5, Outfits.MAN, "The VOLT TOWER is at the top of Magma Ridge. BARON VOLT lives there.",
             "He wants to collect every robot in the land and keep them all in his tower! That's not fair on the robots.", wander = true)
         talker("e2", 6, 15, Outfits.LADY, "Heavy robots are slow, but WOW can they take a hit. Good for long battles!", wander = true)
@@ -937,7 +942,7 @@ object Maps {
                 }
                 jingle(Song.FRIEND)
                 say("The legendary SOLARION joined you!")
-                yield(Ending())
+                say("BARON VOLT: GRIMWRENCH's gang went east, to the coast. I've opened the road out of Emberton. Go and stop him!")
                 act { it.autosave() }
             }
         }
@@ -948,11 +953,11 @@ object Maps {
     }
 }
 
-/** The thank-you screen after beating Baron Volt. */
+/** The thank-you screen after beating Boss Grimwrench. */
 class Ending : Step() {
     private var n = 0
     private val lines = listOf(
-        "THE END", "", "YOU ARE THE", "SPARKBOT CHAMPION!", "", "THANK YOU FOR PLAYING", "", "BUT THE RUST RAIDERS", "ARE STILL OUT THERE..."
+        "THE END", "", "YOU SAVED", "VOLTARIA!", "", "STORMHEART IS SAFE", "AND THE RUST RAIDERS", "ARE SAYING SORRY.", "THANK YOU FOR PLAYING!"
     )
     override fun begin(g: Game) { n = 0; g.audio.play(Song.TITLE) }
     override fun update(g: Game) {
@@ -967,7 +972,7 @@ class Ending : Step() {
         val k = (n / 6).coerceAtMost(lines.size)
         for (i in 0 until k) s.textCentre(lines[i], 80, 18 + i * 11, if (i == 3) Pal.YELLOW else Pal.WHITE)
         val bob = ((n / 15) % 2)
-        val list = listOf(Dex.ZIPPIT, Dex.GEARPUP, Dex.FURNOX, Dex.SOLARION)
+        val list = listOf(Dex.ZIPPIT, Dex.GEARPUP, Dex.STORMHEART, Dex.SOLARION)
         for ((i, id) in list.withIndex()) s.imageScaled(Art.robot(Dex.get(id)), 12 + i * 36, 116 - if (i % 2 == bob) 2 else 0, 24, 24)
     }
 }

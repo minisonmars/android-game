@@ -86,7 +86,8 @@ object Moves {
         Move("oilup", "OIL UP", PType.IMPACT, 0, 100, 8, MoveKind.REPAIR, "Repairs half its HP."),
         // Legendary moves
         Move("aurora", "AURORA RAY", PType.FROST, 110, 90, 8, desc = "A dazzling ray of light."),
-        Move("solar", "SOLAR FLARE", PType.HEAT, 110, 90, 8, desc = "As bright as the sun.")
+        Move("solar", "SOLAR FLARE", PType.HEAT, 110, 90, 8, desc = "As bright as the sun."),
+        Move("storm", "STORM CALL", PType.SPARK, 110, 90, 8, desc = "Calls down the thunder of the GREAT SPARK.")
     )
     private val byId by lazy { (all + Gadgets.all.map { it.move }).associateBy { it.id } }
     fun get(id: String): Move = byId[id] ?: all[0]
@@ -218,7 +219,36 @@ object Dex {
             Look(4, 3, 5, 8, 3, 7, Pal.DARKGREEN, Pal.BROWN), 50, 82, "Rolls along very slowly and very proudly. Its cannons fire confetti."),
         Species(35, "WINGLET", PType.SPARK, WClass.MIDDLE, 54, 62, 52, 72,
             listOf(1 to "zap", 1 to "dash", 8 to "overclock", 12 to "sparkshot", 20 to "turbo", 28 to "thunder"),
-            Look(5, 1, 4, 0, 5, 1, Pal.SKY, Pal.WHITE), 110, 66, "A little aeroplane bot. Does loop-the-loops when nobody is watching.")
+            Look(5, 1, 4, 0, 5, 1, Pal.SKY, Pal.WHITE), 110, 66, "A little aeroplane bot. Does loop-the-loops when nobody is watching."),
+        // Wave 4: robots of the coast, the islands and Rust Rock
+        Species(36, "PINCHER", PType.IMPACT, WClass.LIGHT, 40, 58, 46, 84,
+            listOf(1 to "bonk", 1 to "dash", 7 to "polish", 12 to "piston", 20 to "turbo", 28 to "gearcrush"),
+            Look(1, 2, 0, 0, 4, 4, Pal.RED, Pal.ORANGE), 180, 56, "A crab robot that walks sideways everywhere. Even into battle."),
+        Species(37, "BUOYBOT", PType.SONIC, WClass.MIDDLE, 58, 60, 60, 60,
+            listOf(1 to "beep", 1 to "chill", 8 to "honk", 13 to "buzz", 20 to "oilup", 28 to "boom"),
+            Look(6, 1, 2, 6, 1, 3, Pal.RED, Pal.WHITE), 120, 64, "Bobs about in the harbour, flashing its light to say hello to boats."),
+        Species(38, "ANCHORON", PType.MAGNET, WClass.HEAVY, 90, 84, 86, 22,
+            listOf(1 to "tug", 1 to "polish", 9 to "magnobeam", 17 to "oilup", 25 to "ironstorm"),
+            Look(3, 0, 5, 0, 2, 7, Pal.NAVY, Pal.GREY), 50, 84, "Drops its anchor arm and refuses to budge. Very stubborn, very loyal."),
+        Species(39, "VINEVOLT", PType.SPARK, WClass.MIDDLE, 54, 66, 54, 70,
+            listOf(1 to "zap", 1 to "tug", 8 to "fizz", 13 to "sparkshot", 20 to "overclock", 28 to "thunder"),
+            Look(2, 3, 3, 7, 1, 4, Pal.LIME, Pal.DARKGREEN), 110, 66, "Swings through the jungle on its cables, humming quietly to itself."),
+        Species(40, "TOTEMATIC", PType.IMPACT, WClass.HEAVY, 88, 84, 88, 24,
+            listOf(1 to "bonk", 1 to "polish", 10 to "piston", 17 to "oilup", 25 to "gearcrush"),
+            Look(7, 0, 1, 4, 2, 0, Pal.TAN, Pal.GOLD), 45, 86, "An ancient guard robot from the ruins. Older than anyone's great-great-gran."),
+        Species(41, "PARROTRON", PType.SONIC, WClass.LIGHT, 38, 56, 38, 92,
+            listOf(1 to "beep", 1 to "dash", 6 to "honk", 11 to "buzz", 19 to "turbo", 27 to "boom"),
+            Look(1, 3, 0, 8, 5, 0, Pal.GREEN, Pal.RED), 180, 56, "Copies every sound it hears. Its favourite is the kettle."),
+        Species(42, "SCRAPJAW", PType.HEAT, WClass.MIDDLE, 58, 70, 56, 60,
+            listOf(1 to "puff", 1 to "bonk", 8 to "turbo", 13 to "flamejet", 20 to "piston", 28 to "magmafist"),
+            Look(0, 3, 5, 8, 6, 2, Pal.ORANGE, Pal.DARKGREY), 110, 68, "Built by the Rust Raiders out of old bins. Grumpy on the outside, soft on the inside."),
+        Species(43, "RUSTWING", PType.MAGNET, WClass.LIGHT, 38, 56, 40, 94,
+            listOf(1 to "tug", 1 to "dash", 7 to "fizz", 12 to "magnobeam", 20 to "turbo", 28 to "ironstorm"),
+            Look(5, 6, 4, 0, 5, 3, Pal.BROWN, Pal.ORANGE), 170, 58, "A rusty little jet. It squeaks when it turns, so it can never sneak up on anyone."),
+        Species(44, "STORMHEART", PType.SPARK, WClass.HEAVY, 96, 98, 90, 70,
+            listOf(1 to "thunder", 1 to "overclock", 1 to "polish", 20 to "sparkshot", 30 to "storm"),
+            Look(2, 1, 1, 4, 3, 3, Pal.WHITE, Pal.YELLOW, Pal.SKY), 15, 160,
+            "The heart of the GREAT SPARK itself. Thunder rumbles whenever it laughs.", legendary = true)
     )
     private val byId = all.associateBy { it.id }
     /** Robots built at the Custom Lab (ids from 100). Filled in when a save is loaded. */
@@ -233,6 +263,8 @@ object Dex {
     const val SCREENIE = 23; const val PUNCHTRON = 24; const val GLACIOMECH = 25
     const val COPTOPS = 26; const val DIGDOZER = 27; const val LOCOMOTO = 28; const val SUBMARIX = 29; const val MOONROVER = 30
     const val SKITTLEG = 31; const val BLASTOFF = 32; const val SIRENIX = 33; const val TANKTON = 34; const val WINGLET = 35
+    const val PINCHER = 36; const val BUOYBOT = 37; const val ANCHORON = 38; const val VINEVOLT = 39; const val TOTEMATIC = 40
+    const val PARROTRON = 41; const val SCRAPJAW = 42; const val RUSTWING = 43; const val STORMHEART = 44
 }
 
 /** Upgrade slots bought at a Workshop. */

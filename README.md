@@ -15,7 +15,7 @@ and bosses, and stop Baron Volt from locking every robot in his tower.
 - In menus and battles you can also tap the options on the screen.
 
 ### Robots
-- 23 robots in three weight classes, plus 2 legendaries, plus robots you build yourself at the Custom Lab:
+- 41 robots in three weight classes, plus 3 legendaries, plus robots you build yourself at the Custom Lab:
   - **Light**: fast and hard to hit (they dodge some attacks), but not very tough.
   - **Middle**: a bit of both.
   - **Heavy**: slow and never dodge, but very strong and tough.
@@ -25,17 +25,26 @@ and bosses, and stop Baron Volt from locking every robot in his tower.
   you can spend bolts on:
   - upgrade parts: CORE (HP), POWER, ARMOUR and SPEED, up to 5 each;
   - **gadgets** (swords, lasers, rocket launchers, flamethrowers and more), each adding a move
-    and a stat boost. Light robots carry 1, middle 2, heavy 3. Later towns sell bigger ones;
+    and a stat boost. Light robots carry 1 small one, middle 1 of any size, heavy 2 (V3 adds 1). Later towns sell bigger ones;
   - **V2 / V3 rebuilds** with a V2 KIT (level 12+) or V3 KIT (level 22+) from the Shop.
 - Battle a wild robot until it's tired, then offer it a **Link Chip** to make friends.
   Robots beyond six go to the **Robot Dock** in the Repair Bay.
 
-### The adventure (3 stages)
+### The adventure (6 stages)
 1. **Copper Meadow**: find the Miller's 3 mill gears, then beat Foreman Flint (Cog Badge).
 2. **Frostpine Woods**: beat the 3 mechanics so the ranger opens the bridge, then beat
    Ranger Juniper (Pine Badge). The Crystal Cave hides the legendary AURORA-X.
 3. **Magma Ridge**: find 3 power cells for the tower guard, then beat Baron Volt at the top of
    the Volt Tower (Volt Badge) and win the legendary SOLARION.
+4. **Saltspray Shore and Port Cogwell** (east of Emberton): clear the Rust Raiders off the docks,
+   then beat Captain Marla (Port Badge).
+5. **Sprocket Isle** (by boat): Rustleaf Jungle, then the Clockwork Ruins with a lever puzzle and
+   a quiz, and Dr Fuse (Gear Badge), who gives you the Storm Compass.
+6. **Rust Rock** (by boat, needs the compass): the final rival battle, the Rust Fortress maze,
+   Admin Vex, Boss Grimwrench and the legendary STORMHEART. Then the ending.
+
+Along the way your rival battles you 6 times, the Rust Raiders keep turning up, and people in
+towns give you missions (see MISSIONS in the MENU).
 
 Between the towns are longer wild areas (Copper Hills, Frostpine Pass, Cinder Flats). Each town
 has an **Arena**: beat 5 trainers in a row for a prize, as often as you like. Trainers in the
@@ -69,7 +78,10 @@ versions with what changed.
 | `Game.kt` | Input, saving, title screen and starting a new game |
 | `Script.kt` | Step-by-step scripts (talking, questions, lists) |
 | `World.kt` | Walking around, people, doors, wild robots |
-| `Maps.kt` | Every map, who stands where, and the story |
+| `Maps.kt` | Maps and people for stages 1 to 3 |
+| `Stages.kt` | Maps and people for stages 4 to 6, boats, the lever puzzle and the quiz |
+| `Story.kt` | Rival, Rust Raiders, missions and lore |
+| `CustomLab.kt` | Building robots from parts |
 | `Battle.kt` | Battles, moves, types, making friends, levelling up |
 | `Screens.kt` | Menus: team, details, bag, shop, workshop, dock, Robodex, settings |
 | `Arena.kt` | Arena ladders and rematch lines |

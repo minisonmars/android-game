@@ -5,7 +5,14 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
-- (nothing yet)
+- Three new stages! The adventure now carries on after Baron Volt, with 6 badges in all
+- Stage 4: the road east of Emberton opens onto SALTSPRAY SHORE and the harbour town of PORT COGWELL. Clear the Rust Raiders off the docks, then battle CAPTAIN MARLA for the PORT BADGE
+- Stage 5: sail to SPROCKET ISLE, explore RUSTLEAF JUNGLE, solve the lever puzzle and the stone guardian's quiz in the CLOCKWORK RUINS, then battle DR FUSE for the GEAR BADGE
+- Stage 6: follow the STORM COMPASS to RUST ROCK, have one last battle with your rival, find your way through the RUST FORTRESS maze, beat ADMIN VEX and BOSS GRIMWRENCH, and meet the new legendary STORMHEART
+- Boat trips between the islands, with a little sailing scene
+- 8 new robots: PINCHER the crab, BUOYBOT, ANCHORON, VINEVOLT, TOTEMATIC, PARROTRON, SCRAPJAW and RUSTWING, plus the legendary STORMHEART
+- New PORT ARENA with the MASTER ladder, a Repair Bay and Workshop in Port Cogwell and on Sprocket Isle, and 3 new missions
+- New places to explore: beaches with palm trees and dune grass, wooden jetties, jungle, ancient stone ruins and a rusty fortress
 
 ## v0.1.23
 

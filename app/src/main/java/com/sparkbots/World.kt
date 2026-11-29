@@ -58,8 +58,8 @@ class GameMap(val id: String, val name: String, val song: Song, val scene: Scene
     fun warpAt(x: Int, y: Int) = warps.firstOrNull { it.x == x && it.y == y }
 
     companion object {
-        const val WALK = ".,;=sabcn*v_qerhDE"
-        const val GRASS = ",;v"
+        const val WALK = ".,;=sabcn*v_qerhDEjutlg"
+        const val GRASS = ",;vug"
     }
 }
 

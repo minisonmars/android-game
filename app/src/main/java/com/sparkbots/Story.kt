@@ -16,6 +16,10 @@ object Lore {
         "An old carving in the crystal: WHEN THE SKY CRACKED WITH LIGHT, THE FIRST BOT OPENED ITS EYES.",
         "Below it, smaller: THE LIGHT THAT WOKE US MUST NEVER BE CAGED."
     )
+    val RUINS = listOf(
+        "Old writing on the wall: WE, THE FIRST ROBOTS, BUILT THIS CLOCK TO COUNT THE YEARS UNTIL THE STORM RETURNS.",
+        "WHEN IT COMES, ITS HEART WILL SLEEP BENEATH THE RED ROCK. LET NO ONE CAGE IT, FOR IT BELONGS TO ALL OF US."
+    )
     val HISTORIAN = listOf(
         "HISTORIAN HUGO: Sparkton was built on the very spot where the GREAT SPARK's first bolt hit the ground!",
         "HISTORIAN HUGO: That's why the street lamps here flicker in the shape of little robots. Probably.",
@@ -46,7 +50,10 @@ object Missions {
         Mission("toolbox", "IZZY'S TOOLBOX", "SPARKTON", "The Rust Raiders stole Izzy's toolbox. A grunt ran into Frostpine Woods with it."),
         Mission("frost", "A FROSTY FRIEND", "SPARKTON", "Scientist Ada in Sparkton wants to see a FROST robot. Bring one in your team."),
         Mission("ice", "ICE FOR THE COOK", "EMBERTON", "The cook in Emberton needs an ICE CRYSTAL from the Crystal Cave."),
-        Mission("heavy", "HEAVY LIFTING", "EMBERTON", "Lifter Lou in Emberton wants to meet a HEAVY robot of level 15 or more.")
+        Mission("heavy", "HEAVY LIFTING", "EMBERTON", "Lifter Lou in Emberton wants to meet a HEAVY robot of level 15 or more."),
+        Mission("anchor", "THE LUCKY ANCHOR", "PORT COGWELL", "Fisher Finn lost his lucky anchor in the dune grass at the far end of Saltspray Shore."),
+        Mission("lamp", "LIGHT THE LIGHTHOUSE", "PORT COGWELL", "Keeper Kit needs a SPARK robot of level 24 or more to start the lighthouse lamp."),
+        Mission("maps", "THREE MAP PIECES", "SPROCKET ISLE", "Explorer Eva's map was scattered across Rustleaf Jungle. Find all 3 pieces.")
     )
     fun get(id: String) = all.first { it.id == id }
 }
@@ -109,7 +116,9 @@ private fun rivalTeam(p: Player, n: Int): List<Robot> {
         2 -> listOf(r(Dex.CHIRPO, 8), r(s, 10))
         3 -> listOf(r(Dex.MAGNIX, 12), r(Dex.FLURRIX, 12), r(s, 14))
         4 -> listOf(r(Dex.PROTOCOG, 16), r(Dex.ROBOROVER, 16), r(Dex.VOLTBACK, 16), r(s, 18, 2))
-        else -> listOf(r(Dex.WHEELWARP, 20), r(Dex.GLACIOMECH, 20), r(Dex.SCREENIE, 20), r(Dex.BLEEPDOME, 21), r(s, 23, 2))
+        5 -> listOf(r(Dex.WHEELWARP, 20), r(Dex.GLACIOMECH, 20), r(Dex.SCREENIE, 20), r(Dex.BLEEPDOME, 21), r(s, 23, 2))
+        else -> listOf(r(Dex.WHEELWARP, 33, 2), r(Dex.GLACIOMECH, 33, 2), r(Dex.BUOYBOT, 33), r(Dex.VINEVOLT, 34),
+            r(Dex.SCREENIE, 34, 2), r(s, 36, 3))
     }
 }
 
@@ -119,12 +128,15 @@ private val RIVAL_HELLO = listOf(
     listOf("#: Did you hear? A gang in orange overalls is grabbing people's robots. The RUST RAIDERS!",
         "#: I'll sort them out. Right after I sort YOU out! It's 2-ON-2 this time!"),
     listOf("#: Look! My robot got rebuilt into a V2. Shiny, isn't it? Want to see what it can do?", "#: You're going to see anyway!"),
-    listOf("#: You're going up there to face BARON VOLT? Not before you beat me!", "#: If you can't beat me, you're not ready. Simple as that.")
+    listOf("#: You're going up there to face BARON VOLT? Not before you beat me!", "#: If you can't beat me, you're not ready. Simple as that."),
+    listOf("#: I followed you through the storm! In a rowing boat. My arms are SO tired.",
+        "#: GRIMWRENCH is in there. Before you go in, one last battle. For old times' sake. 2-ON-2!")
 )
 private val RIVAL_WIN = listOf(
     "#: What?! Beginner's luck!", "#: Hmph. My robot had a stone in its wheel.",
     "#: Okay, you're good. Not as good as me. But good.", "#: Right. That's it. I'm going to train SO hard. After a snack.",
-    "#: ...You're ready. Go and get him. And come back in one piece, okay?"
+    "#: ...You're ready. Go and get him. And come back in one piece, okay?",
+    "#: You really are the best trainer in Voltaria. There, I said it. Now go and stop GRIMWRENCH! I'll guard the boat."
 )
 
 /** Walks a person one tile at a time to (tx, ty). */

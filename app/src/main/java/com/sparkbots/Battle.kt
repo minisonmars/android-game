@@ -14,7 +14,10 @@ enum class Scene(val sky: Int, val ground: Int, val pad: Int) {
     CAVE(0xFF3A3058.toInt(), 0xFF5A5070.toInt(), 0xFF443C58.toInt()),
     RIDGE(0xFFF8C890.toInt(), 0xFFA07050.toInt(), 0xFF7A5038.toInt()),
     TOWER(0xFF282C60.toInt(), 0xFF9898A8.toInt(), 0xFF686878.toInt()),
-    TOWN(0xFFB8E8F8.toInt(), 0xFFE0C890.toInt(), 0xFFC0A060.toInt())
+    TOWN(0xFFB8E8F8.toInt(), 0xFFE0C890.toInt(), 0xFFC0A060.toInt()),
+    BEACH(0xFFA8E0F8.toInt(), 0xFFF0D890.toInt(), 0xFFD8B868.toInt()),
+    JUNGLE(0xFFB8E8C8.toInt(), 0xFF5A9A40.toInt(), 0xFF3A7A30.toInt()),
+    FORTRESS(0xFF3A2A38.toInt(), 0xFF7A5A48.toInt(), 0xFF5A3A30.toInt())
 }
 
 class BattleSetup(

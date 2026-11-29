@@ -290,6 +290,93 @@ object Art {
                 p.rect(0, 0, 16, 3, Pal.GREY)
                 p.ellipse(8f, 12f, 6f, 9f, Pal.INK)
             }
+            'j' -> { // wooden jetty
+                p.fill(0xFFC08850.toInt())
+                for (y in 0 until 16 step 4) { p.rect(0, y + 3, 16, 1, Pal.BROWN); p.set((y * 3 + v * 5) % 14 + 1, y + 1, 0xFFD8A060.toInt()) }
+                p.set(2, 1, Pal.DARKGREY); p.set(13, 1, Pal.DARKGREY); p.set(2, 9, Pal.DARKGREY); p.set(13, 9, Pal.DARKGREY)
+            }
+            'u' -> { // dune grass on sand
+                speckle(p, 0xFFF0D890.toInt(), Pal.CREAM, Pal.TAN, 400 + v, 6)
+                for (row in 0 until 2) for (col in 0 until 4) {
+                    val bx = col * 4 + (row % 2) * 2; val by = row * 8 + 7
+                    p.rect(bx, by - 3, 1, 4, Pal.GREEN); p.rect(bx + 2, by - 4, 1, 5, Pal.DARKGREEN)
+                    p.set(bx + 1, by - 2, Pal.LIME); p.set(bx + 1, by - 1, Pal.GREEN)
+                }
+            }
+            'F' -> { // palm tree on sand
+                speckle(p, 0xFFF0D890.toInt(), Pal.CREAM, Pal.TAN, 400 + v, 6)
+                for (k in 0 until 9) p.rect(7 + (if (k < 4) 1 else 0), 6 + k, 3, 1, if (k % 2 == 0) Pal.BROWN else 0xFFB07038.toInt())
+                p.rect(1, 3, 14, 3, Pal.INK); p.rect(2, 4, 12, 1, Pal.GREEN)
+                p.rect(3, 1, 3, 7, Pal.INK); p.rect(4, 2, 1, 5, Pal.DARKGREEN)
+                p.rect(10, 1, 3, 7, Pal.INK); p.rect(11, 2, 1, 5, Pal.DARKGREEN)
+                p.rect(6, 0, 4, 3, Pal.INK); p.rect(7, 1, 2, 1, Pal.LIME)
+                p.set(7, 6, Pal.BROWN); p.set(9, 6, Pal.BROWN)
+            }
+            'O' -> { // a boat in the water
+                p.fill(Pal.BLUE)
+                p.rect(0, 3, 16, 1, Pal.SKY)
+                p.rect(0, 5, 16, 10, Pal.INK); p.rect(0, 6, 16, 8, 0xFFB07038.toInt())
+                p.rect(0, 6, 16, 2, Pal.WHITE); p.rect(0, 11, 16, 1, Pal.BROWN)
+                p.set(4 + v * 2, 9, Pal.INK); p.set(5 + v * 2, 9, Pal.SKY)
+            }
+            'i' -> { // wooden crate
+                p.fill(if (v % 2 == 0) 0xFFC08850.toInt() else 0xFF8A6A5A.toInt())
+                p.rect(1, 1, 14, 14, Pal.INK); p.rect(2, 2, 12, 12, 0xFFB07038.toInt())
+                p.rect(2, 2, 12, 2, 0xFFD8A060.toInt()); p.rect(2, 12, 12, 2, Pal.BROWN)
+                for (k in 0 until 10) { p.set(3 + k, 3 + k, Pal.BROWN); p.set(12 - k, 3 + k, Pal.BROWN) }
+            }
+            'J' -> { // jungle tree
+                p.fill(0xFF3A7A30.toInt())
+                p.ellipse(8f, 7f, 8f, 7.5f, Pal.INK)
+                p.ellipse(8f, 7f, 7f, 6.5f, 0xFF1E5A2A.toInt())
+                p.ellipse(5f, 5f, 3.5f, 3f, Pal.DARKGREEN); p.ellipse(11f, 6f, 3f, 2.5f, Pal.GREEN)
+                p.set(4, 4, Pal.LIME); p.set(11, 5, Pal.LIME)
+                p.rect(3, 9, 1, 6, Pal.GREEN); p.rect(12, 8, 1, 5, Pal.GREEN)
+                p.rect(6, 13, 4, 3, Pal.INK); p.rect(7, 13, 2, 3, Pal.BROWN)
+            }
+            'g' -> { // tall jungle grass
+                p.fill(0xFF2E6A2A.toInt())
+                for (row in 0 until 2) for (col in 0 until 4) {
+                    val bx = col * 4 + (row % 2) * 2; val by = row * 8 + 7
+                    p.set(bx, by - 5, Pal.LIME); p.set(bx + 2, by - 4, Pal.TEAL)
+                    p.rect(bx, by - 4, 1, 5, Pal.GREEN); p.rect(bx + 2, by - 3, 1, 4, Pal.TEAL)
+                    p.rect(bx + 1, by - 2, 1, 3, Pal.LIME)
+                }
+            }
+            't' -> { // old stone floor
+                p.fill(0xFFC8B890.toInt())
+                p.rect(0, 7, 16, 1, 0xFF9A8A68.toInt()); p.rect(7, 0, 1, 7, 0xFF9A8A68.toInt()); p.rect(12 - v, 8, 1, 8, 0xFF9A8A68.toInt())
+                p.set(3, 3, 0xFFA89870.toInt()); p.set(10, 12, 0xFFA89870.toInt())
+                if (v == 2) { p.set(2, 11, Pal.GREEN); p.set(3, 10, Pal.GREEN) }
+            }
+            'x' -> { // old stone wall with moss
+                p.fill(0xFF8A7A60.toInt())
+                for (y in 0 until 16 step 5) {
+                    p.rect(0, y + 4, 16, 1, 0xFF5A4A38.toInt())
+                    p.rect(((y / 5) % 2) * 6 + 3, y, 1, 4, 0xFF5A4A38.toInt()); p.rect(((y / 5) % 2) * 6 + 10, y, 1, 4, 0xFF5A4A38.toInt())
+                }
+                p.rect(0, 0, 16, 1, 0xFFA89870.toInt())
+                if (v % 2 == 0) { p.rect(2, 0, 4, 2, Pal.GREEN); p.set(3, 2, Pal.DARKGREEN) }
+            }
+            'y' -> { // a stone lever
+                p.fill(0xFFC8B890.toInt())
+                p.rect(4, 8, 8, 7, Pal.INK); p.rect(5, 9, 6, 5, 0xFF8A7A60.toInt())
+                p.rect(7, 1, 2, 8, Pal.INK); p.ellipse(8f, 2f, 2.5f, 2.5f, Pal.INK); p.ellipse(8f, 2f, 1.5f, 1.5f, Pal.GOLD)
+                p.rect(6, 10, 4, 2, Pal.TEAL)
+            }
+            'N' -> { // rusty metal wall
+                p.fill(0xFF7A4A30.toInt())
+                p.rect(0, 0, 16, 1, 0xFFA86A40.toInt()); p.rect(0, 8, 16, 1, 0xFF4A2A1A.toInt()); p.rect(7, 0, 1, 16, 0xFF4A2A1A.toInt())
+                for ((x, y) in listOf(2 to 3, 12 to 3, 2 to 12, 12 to 12)) p.set(x, y, 0xFFC88A50.toInt())
+                val r = Random(1200 + v)
+                repeat(4) { p.rect(r.nextInt(14), r.nextInt(14), 2, 2, Pal.ORANGE) }
+            }
+            'l' -> { // rusty metal floor
+                p.fill(0xFF5A5058.toInt())
+                for (k in 0 until 16 step 4) { p.rect(k, 0, 1, 16, 0xFF4A4048.toInt()); p.rect(0, k, 16, 1, 0xFF4A4048.toInt()) }
+                val r = Random(1300 + v)
+                repeat(3) { p.set(r.nextInt(16), r.nextInt(16), 0xFFA86A40.toInt()) }
+            }
             'B' -> { // rock face / cliff
                 p.fill(Pal.BROWN)
                 val r = Random(1000 + v)

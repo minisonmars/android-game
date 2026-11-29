@@ -19,7 +19,7 @@ object Rematch {
 private class Rung(val name: String, val outfit: Art.Outfit, val hello: String, val lose: String)
 
 private object Ladders {
-    val NAMES = listOf("ROOKIE", "CHALLENGER", "ACE")
+    val NAMES = listOf("ROOKIE", "CHALLENGER", "ACE", "MASTER")
     val TIER = listOf(
         listOf(
             Rung("ROOKIE RAY", Outfits.KID, "First fight of the ladder! I'm the warm-up. Literally, I'm quite warm.", "Warm-up over!"),
@@ -41,6 +41,13 @@ private object Ladders {
             Rung("ACE OTTO", Outfits.HIKER, "I've never lost here. Well, once. Twice. Lots.", "Lots plus one."),
             Rung("ACE PIA", Outfits.GUARD, "One more after me. If you get past me. Which you won't.", "...Which you did."),
             Rung("GRAND CHAMP GRIT", Outfits.FLINT, "The top of the ladder! Only the best get this far.", "You're the real deal. Here's your prize!")
+        ),
+        listOf(
+            Rung("MASTER MO", Outfits3.SAILOR, "Welcome to the MASTER ladder. Every trainer here has sailed the seven seas. Well, the one sea.", "Shipwrecked!"),
+            Rung("MASTER DOT", Outfits3.SURFER, "I battle like I surf. Badly at first, then brilliantly!", "Still in the 'badly' bit."),
+            Rung("MASTER REX", Outfits.WELDER, "My robots have every gadget going. Even a cup holder.", "The cup holder didn't help."),
+            Rung("MASTER JUNE", Outfits3.LIFEGUARD, "Nobody's got past me this week. Well, nobody's tried.", "Okay, someone has now."),
+            Rung("ARENA LEGEND LUX", Outfits3.MARLA, "You made it to the very top of the toughest ladder in Voltaria. Let's make it a battle to remember!", "A new ARENA LEGEND! The prize is yours!")
         )
     )
     val POOL = listOf(
@@ -48,10 +55,12 @@ private object Ladders {
         listOf(Dex.ZIPPIT, Dex.EMBERBUG, Dex.CHIRPO, Dex.FLURRIX, Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK,
             Dex.ROBOROVER, Dex.PROTOCOG, Dex.SCREENIE, Dex.PUNCHTRON, Dex.SIRENIX, Dex.SUBMARIX, Dex.MOONROVER, Dex.WINGLET),
         listOf(Dex.GEARPUP, Dex.MAGNIX, Dex.VOLTBACK, Dex.FROSTJAW, Dex.IRONHULK, Dex.FURNOX, Dex.BOOMBLOX, Dex.LODESTOMP,
-            Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX, Dex.DIGDOZER, Dex.LOCOMOTO, Dex.TANKTON, Dex.BLASTOFF)
+            Dex.WHEELWARP, Dex.BIGBOLT, Dex.GLACIOMECH, Dex.VALKYRIX, Dex.DIGDOZER, Dex.LOCOMOTO, Dex.TANKTON, Dex.BLASTOFF),
+        listOf(Dex.PINCHER, Dex.BUOYBOT, Dex.ANCHORON, Dex.VINEVOLT, Dex.TOTEMATIC, Dex.PARROTRON, Dex.SCRAPJAW, Dex.RUSTWING,
+            Dex.VALKYRIX, Dex.GLACIOMECH, Dex.TANKTON, Dex.WHEELWARP, Dex.SUBMARIX, Dex.LODESTOMP, Dex.FURNOX, Dex.WINGLET)
     )
-    val BASE = listOf(7, 13, 19)
-    val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 4), listOf(3, 3, 3, 4, 4))
+    val BASE = listOf(7, 13, 19, 26)
+    val SIZES = listOf(listOf(1, 2, 2, 2, 3), listOf(2, 2, 3, 3, 4), listOf(3, 3, 3, 4, 4), listOf(3, 4, 4, 4, 5))
 
     /** Builds one opponent's team. Later rungs are stronger, and the champion's robots carry gadgets. */
     fun team(tier: Int, rung: Int, top: Int): List<Robot> {
@@ -98,8 +107,8 @@ fun MB.arena(tier: Int) {
         val bonus = 300 * tier
         act { it.player.bolts += bonus; it.player.set("arenawin_${tier}_${it.player.count("arenawin_${tier}_")}") }
         if (first) {
-            val prize = when (tier) { 1 -> Item.V2KIT; 2 -> Item.V3KIT; else -> Item.SUPERCHIP }
-            val qty = if (tier == 3) 5 else 1
+            val prize = when (tier) { 1 -> Item.V2KIT; 2 -> Item.V3KIT; 3 -> Item.SUPERCHIP; else -> Item.V3KIT }
+            val qty = when (tier) { 3 -> 5; 4 -> 3; else -> 1 }
             act { it.player.set("arena_$tier"); it.player.bag[prize.ordinal] += qty }
             say("HOST HAL: A new $name CHAMPION! Here's $bonus bolts, plus a special first-time prize.",
                 "You got ${if (qty > 1) "$qty ${prize.label}S" else "a ${prize.label}"}!")

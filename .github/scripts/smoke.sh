@@ -76,7 +76,18 @@ sleep 1; shot evo-3
 sleep 3; shot evo-done
 A 2; sleep 1; shot evo-after
 # The new places
-place() { adb shell am force-stop com.sparkbots; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke "map:$1:$2:$3"; sleep 4; shot "map-$1"; }
+place() { adb shell am force-stop com.sparkbots; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke "map:$1:$2:$3:${4:-}"; sleep 4; shot "map-$1${5:-}"; }
+# Stages 4 to 6
+place emberton 15 10
+place shore 2 6; go right 10; sleep 1; shot shore-2
+place port 9 8 badge_3; go down 4; sleep 1; shot port-2
+place port 14 14 badge_4 -sail; D; sleep 0.3; A 1; sleep 0.6; A 1; sleep 0.6; shot sail-ask; A 1; sleep 1.5; shot sail-boat; sleep 5; shot sail-isle
+place jungle 9 27; go up 8; sleep 1; shot jungle-2
+place ruins 8 18; go up 4; sleep 1; shot ruins-2
+place ruins 7 7 ruins_gate -quiz; A 1; sleep 0.6; A 1; sleep 0.6; A 1; sleep 0.6; shot quiz-ask; A 1; sleep 0.8; shot quiz-q1
+place rock 9 11 badge_5,compass; go up 5; sleep 2; shot rock-rival; for i in $(seq 1 6); do A 2; sleep 0.6; shot "rock-$i"; done
+place fortress 9 19; go up 2; sleep 1; shot fortress-2
+place hall 5 9
 place hills 10 29; go up 6; sleep 1; shot hills-2
 place pass 2 7; go right 6; sleep 1; shot pass-2
 place flats 10 29; go up 8; sleep 1; shot flats-2

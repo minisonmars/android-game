@@ -96,7 +96,7 @@ suspend fun SequenceScope<Step>.startMenu(g: Game) {
             "ROBODEX" -> robodex(g)
             p.name -> {
                 val secs = p.playFrames / 60
-                say("${p.name}: bolts ${p.bolts}. Badges ${p.count("badge_")} of 3. " +
+                say("${p.name}: bolts ${p.bolts}. Badges ${p.count("badge_")} of 6. " +
                     "Robots befriended ${p.owned.size}. Played ${secs / 3600}h ${(secs / 60) % 60}m.")
             }
             "SAVE" -> {
@@ -265,7 +265,7 @@ suspend fun SequenceScope<Step>.shop(g: Game) {
 fun upgradeCost(r: Robot, st: Stat) = 60 + r.upgrades[st.ordinal] * 60
 
 /** Which Workshop you are in: 1 Rivet, 2 Sparkton, 3 Emberton. Better gadgets in later towns. */
-fun workshopTier(g: Game) = when (g.world.map.id) { "bay_spark" -> 2; "bay_ember" -> 3; else -> 1 }
+fun workshopTier(g: Game) = when (g.world.map.id) { "bay_spark" -> 2; "bay_ember", "bay_port", "bay_isle" -> 3; else -> 1 }
 
 suspend fun SequenceScope<Step>.workshop(g: Game) {
     say("MAC: Welcome to the Workshop! Upgrade parts, gadgets, or a whole new V2 or V3 body. What'll it be?")
