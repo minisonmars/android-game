@@ -137,7 +137,7 @@ suspend fun SequenceScope<Step>.rivalBattle(g: Game, n: Int, scene: Scene) {
     if (n == 1) {
         // The first battle is just for fun: losing doesn't send you back to a Repair Bay
         battleIntro()
-        val b = BattleStep(BattleSetup(BattleKind.TRAINER, team, scene, name, Outfits2.RIVAL, RIVAL_WIN[0].replace("#", name), prize))
+        val b = BattleStep(BattleSetup(BattleKind.TRAINER, team, scene, name, Outfits2.RIVAL, RIVAL_WIN[0].replace("#", name), prize, friendly = true))
         yield(b)
         act { it.player.healAll(); it.player.set("rival_1"); it.audio.play(it.world.map.song) }
         if (b.outcome != Outcome.WIN) say("$name: Ha! Told you mine was tougher!")

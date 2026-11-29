@@ -25,7 +25,9 @@ class BattleSetup(
     val outfit: Art.Outfit? = null,
     val winLine: String = "",
     val prize: Int = 0,
-    val doubles: Boolean = false
+    val doubles: Boolean = false,
+    /** A friendly battle: losing doesn't send you to a Repair Bay. */
+    val friendly: Boolean = false
 )
 
 /** A battle as one step of a world script. */
@@ -438,7 +440,8 @@ class Battle(val g: Game, val setup: BattleSetup, val step: BattleStep) : Battle
             if (!isWild) say("${setup.trainer}: " + Quips.TRAINER_GLOATS.random())
             if (p.team.none { !it.fainted }) {
                 g.audio.play(null)
-                say("You have no robots with power left!", "You hurry back to the Repair Bay...")
+                if (setup.friendly) say("You have no robots with power left!")
+                else say("You have no robots with power left!", "You hurry back to the Repair Bay...")
                 step.outcome = Outcome.LOSE
                 return 1
             }
