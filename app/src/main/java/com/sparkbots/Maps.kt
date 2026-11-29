@@ -505,6 +505,11 @@ object Maps {
                 !p.has("champion") -> say("GRAN: I heard you've been beating bosses! I'm so proud of you, ${p.name}.")
                 else -> say("GRAN: My grandchild, the Sparkbot Champion! Have a biscuit.")
             }
+            if (p.has("starter") && !p.has("m_parcel")) {
+                say("GRAN: Oh, before you go! Could you take this parcel to INVENTOR IZZY? She has a lab in Sparkton.",
+                    "GRAN: It's a birthday cake. Don't eat it on the way!")
+                startMission("parcel")
+            }
             if (p.team.isNotEmpty() && p.team.any { it.hp < it.maxHp }) {
                 say("GRAN: Oh, your robots look tired. Let me give them a polish.")
                 act { it.player.healAll() }
@@ -567,10 +572,11 @@ object Maps {
                         "PROF WREN: Press MENU to see your team and bag, and to save your game.",
                         "PROF WREN: Now off you go! Copper Meadow is north of the village.")
                     act { it.autosave() }
+                    rivalBattle(g, 1, Scene.TOWN)
                 }
             }
         }
-        onTile(0, 1) { say("Notes on robot types. Most of it is sums.") }
+        onTile(0, 1) { say(*Lore.WREN_NOTES.toTypedArray()) }
     }
 
     // ---------- Rivet Village ----------
@@ -591,7 +597,7 @@ object Maps {
         talker("man", 6, 14, Outfits.MAN,
             "Want to make your robots stronger? Battle to level them up, or visit MAC at the Workshop for upgrade parts.", wander = true)
         talker("fan", 16, 16, Outfits.KID, "The tent with the stripy roof is the ARENA! Beat five trainers in a row to win a prize.")
-        talker("kid", 5, 12, Outfits.KID, "I saw a robot made of crystals once! It was in a cave in the snowy woods. Nobody believes me.")
+        storyRivet()
     }
 
     // ---------- Copper Meadow ----------
@@ -606,7 +612,7 @@ object Maps {
         sign(2, 9, "COPPER MEADOW. NORTH: THE OLD MILL AND SPARKTON.")
         sign(2, 26, "TIP: Press B while walking to run.")
         item("gear_1", 16, 11, null, keyName = "a shiny MILL GEAR")
-        item("gear_2", 2, 19, null, keyName = "a rusty MILL GEAR")
+        storyRoute1()
         item("gear_3", 17, 23, null, keyName = "a tiny MILL GEAR")
         item("r1kit", 1, 27, Item.KIT, 2)
         item("r1chip", 18, 16, Item.CHIP, 2)
@@ -660,6 +666,7 @@ object Maps {
     // ---------- Sparkton ----------
 
     private fun sparkton(b: MB) = with(b) {
+        storySparkton()
         warp(9, 8, "bay_spark", 4, 6); warp(10, 8, "bay_spark", 5, 6)
         warp(19, 9, "route2", 1, 9); warp(19, 10, "route2", 1, 10)
         warp(9, 17, "hills", 9, 1); warp(10, 17, "hills", 10, 1)
@@ -678,6 +685,7 @@ object Maps {
     // ---------- Frostpine Woods ----------
 
     private fun route2(b: MB) = with(b) {
+        storyRoute2()
         warp(0, 9, "sparkton", 18, 9); warp(0, 10, "sparkton", 18, 10)
         warp(29, 9, "pass", 1, 7); warp(29, 10, "pass", 1, 8)
         warp(8, 2, "cave", 6, 9)
@@ -741,7 +749,8 @@ object Maps {
 
     private fun cave(b: MB) = with(b) {
         warp(6, 10, "route2", 8, 3)
-        m.npcs.add(Npc("aurorax", 7, 2, robot = Dex.get(Dex.AURORAX), visible = { !it.owned.contains(Dex.AURORAX) }, script = {
+        storyCave()
+        m.npcs.add(Npc("aurorax", 7, 2, robot = Dex.get(Dex.AURORAX), visible = { !it.owned.contains(Dex.AURORAX) && it.has("beat_vex") }, script = {
             say("A shimmering robot hums softly among the crystals. Its body glows with every colour of the sky.")
             if (yesNo("Walk up to it?")) {
                 act { it.audio.sfx(Sfx.ENCOUNTER) }
@@ -758,12 +767,13 @@ object Maps {
                 }
             }
         }))
-        onTile(5, 1) { say("The crystals tinkle like tiny bells.") }
+
     }
 
     // ---------- Emberton ----------
 
     private fun emberton(b: MB) = with(b) {
+        storyEmberton()
         warp(0, 9, "pass", 34, 7); warp(0, 10, "pass", 34, 8)
         warp(9, 8, "bay_ember", 4, 6); warp(10, 8, "bay_ember", 5, 6)
         warp(9, 0, "flats", 9, 30); warp(10, 0, "flats", 10, 30)
@@ -787,7 +797,7 @@ object Maps {
         enc(Dex.LODESTOMP, 14, 16, 16); enc(Dex.MAGNIX, 13, 15, 10); enc(Dex.CHIRPO, 13, 15, 8)
         enc(Dex.VALKYRIX, 14, 16, 5); enc(Dex.BIGBOLT, 14, 16, 6)
         item("cell_1", 2, 13, null, keyName = "a glowing POWER CELL")
-        item("cell_2", 16, 19, null, keyName = "a buzzing POWER CELL")
+        storyRidge()
         item("cell_3", 3, 26, null, keyName = "a warm POWER CELL")
         item("rbig", 17, 7, Item.BIGKIT, 2)
         item("rjump", 1, 28, Item.JUMP, 1)
@@ -816,6 +826,7 @@ object Maps {
     // ---------- Copper Hills (between Copper Meadow and Sparkton) ----------
 
     private fun hills(b: MB) = with(b) {
+        storyHills()
         warp(9, 31, "route1", 9, 1); warp(10, 31, "route1", 10, 1)
         warp(9, 0, "sparkton", 9, 16); warp(10, 0, "sparkton", 10, 16)
         enc(Dex.ZIPPIT, 4, 6, 20); enc(Dex.CHIRPO, 4, 6, 20); enc(Dex.EMBERBUG, 4, 7, 18); enc(Dex.GEARPUP, 5, 7, 16)
@@ -841,6 +852,7 @@ object Maps {
     // ---------- Frostpine Pass (between Frostpine Woods and Emberton) ----------
 
     private fun pass(b: MB) = with(b) {
+        storyPass()
         warp(0, 7, "route2", 28, 9); warp(0, 8, "route2", 28, 10)
         warp(35, 7, "emberton", 1, 9); warp(35, 8, "emberton", 1, 10)
         enc(Dex.FLURRIX, 11, 13, 20); enc(Dex.FROSTJAW, 11, 14, 18); enc(Dex.MAGNIX, 11, 13, 16); enc(Dex.VOLTBACK, 12, 14, 16)
@@ -911,6 +923,9 @@ object Maps {
                 say("BARON VOLT: I see it now. Your robots battle so well because they like you.",
                     "BARON VOLT: I'll open the tower and let the robots go home. Take the VOLT BADGE. You've earned it.",
                     "You got the VOLT BADGE!")
+                say("BARON VOLT: There's something you should know. I didn't dream up this tower on my own.",
+                    "BARON VOLT: BOSS GRIMWRENCH of the RUST RAIDERS paid for it. He wanted every robot's spark stored in one place.",
+                    "BARON VOLT: He's after the power of the GREAT SPARK itself. I'm afraid he's not finished. Not by a long way.")
                 say("BARON VOLT: And there's one more thing. SOLARION has been watching you. It wants to go with you.")
                 act {
                     val r = Robot(Dex.get(Dex.SOLARION), 25)
@@ -933,7 +948,7 @@ object Maps {
 class Ending : Step() {
     private var n = 0
     private val lines = listOf(
-        "THE END", "", "YOU ARE THE", "SPARKBOT CHAMPION!", "", "THANK YOU FOR PLAYING", "", "MORE ROBOTS AND", "PLACES COMING SOON!"
+        "THE END", "", "YOU ARE THE", "SPARKBOT CHAMPION!", "", "THANK YOU FOR PLAYING", "", "BUT THE RUST RAIDERS", "ARE STILL OUT THERE..."
     )
     override fun begin(g: Game) { n = 0; g.audio.play(Song.TITLE) }
     override fun update(g: Game) {

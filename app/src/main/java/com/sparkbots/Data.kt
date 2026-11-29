@@ -351,6 +351,7 @@ enum class Item(val label: String, val price: Int, val desc: String) {
 class Player {
     init { Dex.custom.clear() }
     var name = "SAM"
+    var rival = "BIFF"
     /** Robot parts for the Custom Lab: "speciesId:slot" -> how many. */
     val parts = HashMap<String, Int>()
     val customs = ArrayList<CustomSpec>()
@@ -391,7 +392,7 @@ class Player {
     fun refreshRematches() { flags.removeAll { it.startsWith("again_") } }
 
     fun toJson(): JSONObject = JSONObject().apply {
-        put("name", name); put("bolts", bolts); put("map", map); put("x", x); put("y", y); put("dir", dir)
+        put("name", name); put("rival", rival); put("bolts", bolts); put("map", map); put("x", x); put("y", y); put("dir", dir)
         put("healMap", healMap); put("healX", healX); put("healY", healY); put("steps", steps); put("time", playFrames)
         put("team", JSONArray(team.map { it.toJson() }))
         put("dock", JSONArray(dock.map { it.toJson() }))
@@ -407,6 +408,7 @@ class Player {
         fun fromJson(o: JSONObject): Player {
             val p = Player()
             p.name = o.optString("name", "SAM")
+            p.rival = o.optString("rival", "BIFF")
             p.bolts = o.optInt("bolts", 0)
             p.map = o.optString("map", "home"); p.x = o.optInt("x", 4); p.y = o.optInt("y", 4); p.dir = o.optInt("dir", 0)
             p.healMap = o.optString("healMap", "rivet"); p.healX = o.optInt("healX", 10); p.healY = o.optInt("healY", 8)

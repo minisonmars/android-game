@@ -58,7 +58,26 @@ suspend fun SequenceScope<Step>.partDrop(g: Game, foes: List<Robot>, kind: Battl
 
 fun MB.customLab() {
     npc("izzy", 4, 2, Outfits.TINKER) {
+        if (p.onMission("parcel")) {
+            say("INVENTOR IZZY: A parcel from your Gran? Ooh! It's a cake shaped like a spanner! She remembered my birthday!",
+                "INVENTOR IZZY: Here, have some spare parts as a thank-you.")
+            act { val r = Dex.all.filter { !it.legendary }; repeat(2) { _ -> it.player.addPart(r.random().id, PartSlot.values().random()) } }
+            say("You got 2 robot parts!")
+            finishMission("parcel")
+        }
+        if (p.has("got_toolbox") && p.onMission("toolbox")) {
+            say("INVENTOR IZZY: My TOOLBOX! You got it back from those Rust Raiders! You're a hero!",
+                "INVENTOR IZZY: The next robot I build for you is FREE. No arguments!")
+            act { it.player.set("freebuild") }
+            finishMission("toolbox")
+        }
         say("INVENTOR IZZY: Welcome to my Custom Lab! Bring me a HEAD, a BODY, some ARMS and some LEGS, and I'll build you a robot nobody else has.")
+        if (!p.has("m_toolbox")) {
+            say("INVENTOR IZZY: Well, I WOULD, but the RUST RAIDERS broke in last night and stole my toolbox!",
+                "INVENTOR IZZY: One of them ran off into Frostpine Woods. If you get it back, I'll build your next robot for free.",
+                "INVENTOR IZZY: Until then, I'll make do with my spare screwdriver.")
+            startMission("toolbox")
+        }
         while (true) {
             when (ask("INVENTOR IZZY: What shall we do?", "BUILD A ROBOT", "MY PARTS", "HOW IT WORKS", "LEAVE")) {
                 0 -> buildCustom(g)
@@ -143,16 +162,18 @@ private suspend fun SequenceScope<Step>.buildCustom(g: Game) {
     val names = CustomSpec.names(chosen.toList())
     val n = ask("INVENTOR IZZY: Ooh, look at it! What shall we call it?", *(names + "CANCEL").toTypedArray())
     if (n >= names.size) { yield(PopLayer()); say("INVENTOR IZZY: Okay, I'll take it apart again. Your parts are safe."); return }
-    if (p.bolts < LAB_FEE) {
+    val fee = if (p.has("freebuild")) 0 else LAB_FEE
+    if (p.bolts < fee) {
         yield(PopLayer()); g.audio.sfx(Sfx.ERROR)
         say("INVENTOR IZZY: Building it costs $LAB_FEE bolts, and you've got ${p.bolts}. Sorry!"); return
     }
-    if (!yesNo("Build ${names[n]} for $LAB_FEE bolts?")) { yield(PopLayer()); return }
+    if (!yesNo(if (fee == 0) "Build ${names[n]} for FREE?" else "Build ${names[n]} for $fee bolts?")) { yield(PopLayer()); return }
     val lv = ((p.team.maxOfOrNull { it.level } ?: 8) - 3).coerceIn(5, Robot.MAX_LEVEL)
     var robot: Robot? = null
     act {
         val pl = it.player
-        pl.bolts -= LAB_FEE
+        pl.bolts -= fee
+        pl.flags.remove("freebuild")
         for (sl in PartSlot.values()) pl.usePart(chosen[sl.ordinal], sl)
         val spec = CustomSpec(100 + pl.customs.size, names[n], chosen[0], chosen[1], chosen[2], chosen[3])
         pl.register(spec)

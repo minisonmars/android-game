@@ -95,10 +95,10 @@ suspend fun SequenceScope<Step>.devMenu(g: Game): Boolean {
                 val a = ask("Skip to which stage? Earlier tasks and bosses count as done.", "STAGE 2", "STAGE 3", "THE END", "CANCEL")
                 if (a == 3) continue
                 val flags = mutableListOf("met_prof", "starter", "gear_1", "gear_2", "gear_3", "got_gear_1", "got_gear_2", "got_gear_3",
-                    "gate1", "beat_flint", "badge_1")
-                if (a >= 1) flags += listOf("woods_mo", "woods_jo", "woods_lu", "beat_mo", "beat_jo", "beat_lu", "gate2", "beat_juniper", "badge_2")
+                    "gate1", "beat_flint", "badge_1", "beat_grunt1", "rival_1", "rival_2", "beat_raid2")
+                if (a >= 1) flags += listOf("woods_mo", "woods_jo", "woods_lu", "beat_mo", "beat_jo", "beat_lu", "gate2", "beat_juniper", "badge_2", "rival_3", "rival_4", "beat_vex")
                 if (a >= 2) flags += listOf("cell_1", "cell_2", "cell_3", "got_cell_1", "got_cell_2", "got_cell_3", "gate3",
-                    "beat_zed", "beat_kay", "beat_baron", "badge_3", "champion")
+                    "beat_zed", "beat_kay", "beat_baron", "badge_3", "champion", "beat_grunt3", "rival_5")
                 p.flags.addAll(flags)
                 if (p.team.isEmpty()) p.add(Robot(Dex.get(Dex.ZIPPIT), 5))
                 g.audio.sfx(Sfx.UP)

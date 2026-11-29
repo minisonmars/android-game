@@ -82,30 +82,31 @@ class Summary(val r: Robot) : Step() {
 /** The menu opened with START in the world. */
 suspend fun SequenceScope<Step>.startMenu(g: Game) {
     val p = g.player
-    val labels = listOf("TEAM", "BAG", "ROBODEX", p.name, "SAVE", "SETTINGS") + (if (g.devMode) listOf("DEV MODE") else emptyList()) + "CLOSE"
+    val labels = listOf("TEAM", "BAG", "MISSIONS", "ROBODEX", p.name, "SAVE", "SETTINGS") + (if (g.devMode) listOf("DEV MODE") else emptyList()) + "CLOSE"
     val menu = Picker("", { labels.size }, rowH = 12, x = 92, y = 0, w = 68, h = labels.size * 12 + 12, header = 6) { s, i, x, y, _ ->
         s.text(labels[i], x, y + 2)
     }
     while (true) {
         val choice = pick(menu)
         if (choice >= 0 && labels[choice] == "DEV MODE") { if (devMenu(g)) return; continue }
-        when (choice) {
-            0 -> teamMenu(g)
-            1 -> bagMenu(g)
-            2 -> robodex(g)
-            3 -> {
+        when (if (choice >= 0) labels[choice] else "CLOSE") {
+            "TEAM" -> teamMenu(g)
+            "BAG" -> bagMenu(g)
+            "MISSIONS" -> missionsMenu(g)
+            "ROBODEX" -> robodex(g)
+            p.name -> {
                 val secs = p.playFrames / 60
                 say("${p.name}: bolts ${p.bolts}. Badges ${p.count("badge_")} of 3. " +
                     "Robots befriended ${p.owned.size}. Played ${secs / 3600}h ${(secs / 60) % 60}m.")
             }
-            4 -> {
+            "SAVE" -> {
                 if (yesNo("Save your adventure?")) {
                     val ok = g.save()
                     g.audio.sfx(if (ok) Sfx.HEAL else Sfx.ERROR)
                     say(if (ok) "${p.name} saved the game." else "Sorry, the game could not be saved.")
                 }
             }
-            5 -> settings(g)
+            "SETTINGS" -> settings(g)
             else -> return
         }
     }

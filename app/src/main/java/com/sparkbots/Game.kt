@@ -219,6 +219,10 @@ class Game(val activity: MainActivity) {
         val name = NameStep()
         yield(name)
         act { it.player.name = name.result }
+        yield(RivalIntro())
+        val rname = NameStep("THEIR NAME?", RIVAL_NAMES.shuffled().take(4) + "TYPE MY OWN", "Your rival's name")
+        yield(rname)
+        act { it.player.rival = rname.result }
         yield(Intro2(name.result))
         act { it.world.enter("home", 7, 2, 0) }
         fadeIn()
@@ -312,8 +316,8 @@ class Title : Step() {
 
 /** Professor Wren's welcome, on a dark screen. */
 class Intro : Step() {
-    private val say = Say("PROF WREN: Hello there! Welcome to the land of SPARKBOTS, where friendly robots live everywhere. " +
-        "I'm PROFESSOR WREN. I study robots! Before we begin... what's your name?")
+    private val say = Say("PROF WREN: Hello there! Welcome to VOLTARIA, the land of SPARKBOTS, where friendly robots live everywhere. " +
+        "I'm PROFESSOR WREN. I study robots! " + Lore.SPARK + " Before we begin... what's your name?")
     override fun begin(g: Game) { g.fade = 0f; g.audio.play(Song.TOWN); say.start(g) }
     override fun update(g: Game) { say.update(g); if (say.done) done = true }
     override fun draw(g: Game, s: Gfx) {
@@ -336,9 +340,22 @@ class Intro2(val name: String) : Step() {
 }
 
 /** Choose a name from a list, or type one. */
-class NameStep : Step() {
-    var result = "SAM"
-    private val names = listOf("SAM", "ALEX", "JO", "KIT", "TYPE MY OWN")
+/** Professor Wren introduces your rival: their grandchild, and your next-door neighbour. */
+class RivalIntro : Step() {
+    private val say = Say("PROF WREN: And this is my grandchild, your next-door neighbour. They've wanted a robot of their own for YEARS. " +
+        "They can be a little... competitive. Now, what was their name again?")
+    override fun begin(g: Game) { say.start(g) }
+    override fun update(g: Game) { say.update(g); if (say.done) done = true }
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.INK)
+        s.imageScaled(Art.person(Outfits2.RIVAL, 0, 0), 64, 30, 32, 32)
+        say.draw(g, s)
+    }
+}
+
+class NameStep(val title: String = "YOUR NAME?", private val names: List<String> = listOf("SAM", "ALEX", "JO", "KIT", "TYPE MY OWN"),
+               val dialogTitle: String = "Your name") : Step() {
+    var result = names[0]
     private var c = 0
     private var waiting = false
 
@@ -360,7 +377,7 @@ class NameStep : Step() {
                 filters = arrayOf(InputFilter.LengthFilter(8))
                 hint = "Up to 8 letters"
             }
-            AlertDialog.Builder(g.activity).setTitle("Your name").setView(edit)
+            AlertDialog.Builder(g.activity).setTitle(dialogTitle).setView(edit)
                 .setPositiveButton("OK") { _, _ ->
                     val t = edit.text.toString().uppercase().filter { it.isLetterOrDigit() || it == ' ' }.trim().take(8)
                     if (t.isNotEmpty()) { result = t; done = true } else waiting = false
@@ -374,7 +391,7 @@ class NameStep : Step() {
     override fun draw(g: Game, s: Gfx) {
         s.clear(Pal.INK)
         s.box(30, 20, 100, 16 + names.size * 12 + 8)
-        s.textCentre("YOUR NAME?", 80, 26)
+        s.textCentre(title, 80, 26)
         for ((k, nm) in names.withIndex()) {
             val y = 42 + k * 12
             if (k == c) s.cursor(38, y)
