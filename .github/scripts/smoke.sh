@@ -107,6 +107,11 @@ adb shell am start -n com.sparkbots/.MainActivity --es smoke doubles
 sleep 4
 for i in $(seq 1 6); do A 1; sleep 0.5; shot "db-$i"; done
 for i in $(seq 1 16); do A 2; sleep 0.8; shot "db2-$i"; done
+# Rival and missions
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke rival
+sleep 4
+for i in $(seq 1 14); do A 2; sleep 0.6; shot "rv-$i"; done
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt

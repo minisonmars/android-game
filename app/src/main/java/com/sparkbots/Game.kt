@@ -72,6 +72,7 @@ class Game(val activity: MainActivity) {
         when (activity.intent?.getStringExtra("smoke")) {
             "battle" -> this.run { smokeBattle() }
             "doubles" -> this.run { smokeBattle(doubles = true) }
+            "rival" -> this.run { smokeRival() }
             "workshop" -> this.run { smokeWorkshop() }
             "evolve" -> this.run { smokeWorkshop(evolve = true) }
             else -> {
@@ -101,6 +102,17 @@ class Game(val activity: MainActivity) {
     }
 
     /** Only for the automatic emulator test: the Emberton Workshop with plenty of bolts and kits. */
+    private suspend fun SequenceScope<Step>.smokeRival() {
+        testMode = true
+        player = Player().apply {
+            rival = "BIFF"; add(Robot(Dex.get(Dex.ZIPPIT), 5)); listOf("met_prof", "starter", "starter_1", "m_lostbot", "m_parcel", "md_parcel").forEach { set(it) }
+        }
+        act { it.world.enter("lab", 4, 4, 1) }
+        wait(20)
+        rivalBattle(this@Game, 1, Scene.TOWN)
+        missionsMenu(this@Game)
+    }
+
     private suspend fun SequenceScope<Step>.smokeMap(spec: String) {
         testMode = true
         val (_, id, x, y) = spec.split(":")
