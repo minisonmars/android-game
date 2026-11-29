@@ -11,6 +11,8 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 - Your rival now runs up to you and says hello before every rival battle, then heads off afterwards
 - No more pause before the text after boss and badge battles (jingles now play while the text shows)
+- Gadgets cost more (from 500 bolts for small ones up to 2,800 for the rocket launcher)
+- A few robots look fiercer, with frowning eyes and spiky crests (LODESTOMP, PUNCHTRON, VALKYRIX, DIGDOZER, TANKTON)
 - New gadget rules: LIGHT robots carry 1 SMALL gadget, MIDDLE robots 1 of any size, HEAVY robots 2 (V3 still adds 1 more slot)
 - 10 new vehicle robots: COPTOPS the helicopter, DIGDOZER, LOCOMOTO the train, SUBMARIX, MOONROVER, SKITTLEG, BLASTOFF the rocket, SIRENIX the patrol car, TANKTON and WINGLET the plane
 - Lots of new robot parts (car, jet, barrel and rocket bodies, TV and cockpit heads, propellers, sirens, claws, wings, drills, spider legs, skis and tank tracks), and the newer robots now use them

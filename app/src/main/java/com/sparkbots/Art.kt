@@ -738,6 +738,13 @@ object Art {
                 p.ellipse(cx + dx, eyeCy, r, r, Pal.WHITE)
                 p.ellipse(cx + dx, eyeCy, r * 0.5f, r * 0.5f, L.eye)
             }
+            5 -> for ((k, dx) in listOf(-ew * 0.22f, ew * 0.22f).withIndex()) { // fierce eyes with a frown
+                val r = sc(2.8f).coerceAtLeast(1.6f)
+                p.ellipse(cx + dx, eyeCy, r, r * 0.8f, Pal.YELLOW)
+                p.ellipse(cx + dx, eyeCy + 0.5f, r * 0.45f, r * 0.45f, Pal.INK)
+                val bw2 = (r * 2.4f).toInt().coerceAtLeast(3)
+                for (j in 0 until bw2) p.set((cx + dx - r * 1.2f + j).toInt(), (eyeCy - r - 1 + if (k == 0) j * 0.5f else (bw2 - j) * 0.5f).toInt(), Pal.INK)
+            }
             4 -> for (dx in listOf(-ew * 0.22f, ew * 0.22f)) { // goggles
                 val r = sc(3.6f).coerceAtLeast(2f)
                 p.ellipse(cx + dx, eyeCy, r, r, Pal.DARKGREY)
@@ -768,7 +775,8 @@ object Art {
         // Smile
         val mouthY = (eyeCy + sc(4f).coerceAtLeast(2f)).toInt()
         val mw = maxOf(2, sc(4f).toInt())
-        if (L.head != 2 || L.eyes != 2) {
+        if (L.eyes == 5) p.rect((cx - mw / 2f).toInt(), mouthY, mw, 1, Pal.INK)
+        else if (L.head != 2 || L.eyes != 2) {
             p.rect((cx - mw / 2f).toInt(), mouthY, mw, 1, Pal.INK)
             p.set((cx - mw / 2f - 1).toInt(), mouthY - 1, Pal.INK)
             p.set((cx + mw / 2f).toInt(), mouthY - 1, Pal.INK)
