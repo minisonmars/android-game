@@ -22,6 +22,8 @@ shot title
 A 1; sleep 1; shot intro
 A 6; shot name
 A 1; sleep 1          # pick SAM
+A 2; sleep 1; shot rival-name
+A 1; sleep 1          # pick the rival's name
 A 5; sleep 2; shot home
 A 4; sleep 1          # Gran's lines
 go left 2; go down 5; sleep 2; shot village
@@ -30,6 +32,8 @@ go up 3; A 14; shot prof
 go right 2; go up 1; A 1; sleep 1; shot capsule
 A 1; sleep 1; A 1; sleep 2; shot chosen
 A 14; shot after-starter
+for i in $(seq 1 6); do A 5; sleep 0.5; shot "rival-$i"; done
+A 10; shot after-rival
 go down 1; go left 2; go down 4; sleep 2; shot back-in-village
 go down 1; go left 5; go up 6; sleep 2; shot meadow
 go up 4; go right 3
