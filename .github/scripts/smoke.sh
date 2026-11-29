@@ -5,7 +5,7 @@ mkdir -p shots
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
-adb shell am start -n com.sparkbots/.MainActivity
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity
 sleep 8
 n=0
 shot() { n=$((n+1)); adb exec-out screencap -p > "shots/$(printf %02d $n)-$1.png"; }
@@ -46,13 +46,13 @@ A 2; A 10; shot battle-3
 key KEYCODE_M 1; shot menu
 # A trainer battle straight away, with a made-up team (never saved)
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke battle
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke battle
 sleep 4
 for i in $(seq 1 8); do A 1; sleep 0.5; shot "tb-$i"; done
 for i in $(seq 1 12); do A 2; sleep 0.8; shot "tb2-$i"; done
 # The Workshop: gadgets and a V2 rebuild
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke workshop
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke workshop
 sleep 4
 B() { key KEYCODE_X 0.6; }
 D() { key KEYCODE_DPAD_DOWN 0.4; }
@@ -66,7 +66,7 @@ A 1; sleep 0.5; shot ws-fitted
 B; B; B; sleep 0.5
 # V2 rebuild
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke evolve
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke evolve
 sleep 4
 A 1; sleep 0.5; shot evo-team
 A 1; sleep 0.5; shot evo-ask
@@ -76,7 +76,7 @@ sleep 1; shot evo-3
 sleep 3; shot evo-done
 A 2; sleep 1; shot evo-after
 # The new places
-place() { adb shell am force-stop com.sparkbots; adb shell am start -n com.sparkbots/.MainActivity --es smoke "map:$1:$2:$3"; sleep 4; shot "map-$1"; }
+place() { adb shell am force-stop com.sparkbots; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke "map:$1:$2:$3"; sleep 4; shot "map-$1"; }
 place hills 10 29; go up 6; sleep 1; shot hills-2
 place pass 2 7; go right 6; sleep 1; shot pass-2
 place flats 10 29; go up 8; sleep 1; shot flats-2
@@ -103,19 +103,19 @@ A 1; sleep 0.5; shot lab-built2
 key KEYCODE_M 1; A 1; sleep 0.5; shot lab-team
 # 2-on-2 battle
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke doubles
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke doubles
 sleep 4
 for i in $(seq 1 6); do A 1; sleep 0.5; shot "db-$i"; done
 for i in $(seq 1 16); do A 2; sleep 0.8; shot "db2-$i"; done
 # Rival and missions
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke rival
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke rival
 sleep 4
 shot rv-0; sleep 1; shot rv-00
 for i in $(seq 1 14); do A 2; sleep 0.6; shot "rv-$i"; done
 # All robots
 adb shell am force-stop com.sparkbots
-adb shell am start -n com.sparkbots/.MainActivity --es smoke gallery
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell am start -n com.sparkbots/.MainActivity --es smoke gallery
 sleep 4; shot gallery
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
