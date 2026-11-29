@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.23
+
 - Your rival now runs up to you and says hello before every rival battle, then heads off afterwards
 - No more pause before the text after boss and badge battles (jingles now play while the text shows)
 - New gadget rules: LIGHT robots carry 1 SMALL gadget, MIDDLE robots 1 of any size, HEAVY robots 2 (V3 still adds 1 more slot)
