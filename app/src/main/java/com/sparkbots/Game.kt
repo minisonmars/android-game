@@ -73,6 +73,7 @@ class Game(val activity: MainActivity) {
             "battle" -> this.run { smokeBattle() }
             "doubles" -> this.run { smokeBattle(doubles = true) }
             "rival" -> this.run { smokeRival() }
+            "gallery" -> this.run { yield(Gallery()) }
             "workshop" -> this.run { smokeWorkshop() }
             "evolve" -> this.run { smokeWorkshop(evolve = true) }
             else -> {
@@ -409,5 +410,15 @@ class NameStep(val title: String = "YOUR NAME?", private val names: List<String>
             if (k == c) s.cursor(38, y)
             s.text(nm, 46, y)
         }
+    }
+}
+
+/** Only for the automatic emulator test: every robot on one screen (V1 on top, V3 below for a few). */
+class Gallery : Step() {
+    override fun update(g: Game) {}
+    override fun draw(g: Game, s: Gfx) {
+        s.clear(Pal.WHITE)
+        for ((i, sp) in Dex.all.withIndex()) s.imageScaled(Art.robot(sp), (i % 8) * 20, (i / 8) * 20, 20, 20)
+        for ((i, sp) in Dex.all.takeLast(8).withIndex()) s.imageScaled(Art.robot(sp, 3), i * 20, 104, 20, 20)
     }
 }

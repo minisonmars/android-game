@@ -111,7 +111,12 @@ for i in $(seq 1 16); do A 2; sleep 0.8; shot "db2-$i"; done
 adb shell am force-stop com.sparkbots
 adb shell am start -n com.sparkbots/.MainActivity --es smoke rival
 sleep 4
+shot rv-0; sleep 1; shot rv-00
 for i in $(seq 1 14); do A 2; sleep 0.6; shot "rv-$i"; done
+# All robots
+adb shell am force-stop com.sparkbots
+adb shell am start -n com.sparkbots/.MainActivity --es smoke gallery
+sleep 4; shot gallery
 adb logcat -d > shots/logcat.txt
 grep -E "FATAL|AndroidRuntime|sparkbots" shots/logcat.txt | head -50 > shots/crash.txt || true
 cat shots/crash.txt
