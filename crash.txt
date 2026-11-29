@@ -1,0 +1,50 @@
+11-29 19:16:39.028   520   807 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.sparkbots, mAppProcessToken='null'}
+11-29 19:16:39.658   841   841 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.sparkbots, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+11-29 19:16:39.874  1053  1053 D CarrierSvcBindHelper: onPackageAdded: com.sparkbots
+11-29 19:16:40.434  1053  1351 D ImsResolver: maybeAddedImsService, packageName: com.sparkbots
+11-29 19:16:42.183   520  2591 V SplashScreenExceptionList: SplashScreen checking exception for package com.sparkbots (target sdk:35) -> false
+11-29 19:16:42.244   520  2591 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.sparkbots/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+11-29 19:16:42.296   520   895 D CoreBackPreview: Window{9951c53 u0 Splash Screen com.sparkbots}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@75caebc, mPriority=0, mIsAnimationCallback=false}
+11-29 19:16:42.438   520   550 I ActivityManager: Start proc 3718:com.sparkbots/u0a192 for top-activity {com.sparkbots/com.sparkbots.MainActivity}
+11-29 19:16:42.463  3718  3718 I com.sparkbots: Using CollectorTypeCC GC.
+11-29 19:16:42.476  3718  3718 W com.sparkbots: Unexpected CPU variant for x86: x86_64.
+11-29 19:16:42.476  3718  3718 W com.sparkbots: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+11-29 19:16:42.478  3718  3718 E com.sparkbots: Not starting debugger since process cannot load the jdwp agent.
+11-29 19:16:42.544  3718  3718 D nativeloader: Configuring clns-6 for other apk /data/app/~~k611ZrDEFuuz_wpfTmDeFA==/com.sparkbots--DHKquYILPU9c1BZFxYzjQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~k611ZrDEFuuz_wpfTmDeFA==/com.sparkbots--DHKquYILPU9c1BZFxYzjQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sparkbots
+11-29 19:16:42.548  3718  3718 V GraphicsEnvironment: ANGLE GameManagerService for com.sparkbots: false
+11-29 19:16:42.548  3718  3718 V GraphicsEnvironment: com.sparkbots is not listed in per-application setting
+11-29 19:16:42.823   520   537 V WindowManager:     info={id=8 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c702756 Task{a6a4860 #8 type=standard A=10192:com.sparkbots}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0x4e64932 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{a4123d7 Task{e84113 #1 type=home}}} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0x8936b54 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+11-29 19:16:42.823   520  1203 D CoreBackPreview: Window{ef272c9 u0 com.sparkbots/com.sparkbots.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5f1f4c4, mPriority=0, mIsAnimationCallback=false}
+11-29 19:16:43.855  1053  1053 D CarrierSvcBindHelper: onPackageModified: com.sparkbots
+11-29 19:16:43.866  1053  1351 D ImsResolver: maybeAddedImsService, packageName: com.sparkbots
+11-29 19:16:44.131   520   537 I ActivityTaskManager: Displayed com.sparkbots/.MainActivity for user 0: +1s874ms
+11-29 19:16:44.269   520  2590 D CoreBackPreview: Window{9951c53 u0 Splash Screen com.sparkbots}: Setting back callback null
+11-29 19:16:44.270   520   821 W InputManager-JNI: Input channel object '9951c53 Splash Screen com.sparkbots (client)' was disposed without first being removed with the input manager!
+11-29 19:16:44.356   520   534 I ImeTracker: com.sparkbots:1e573aad: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+11-29 19:16:44.356   520   534 I ImeTracker: com.sparkbots:1e573aad: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-29 19:16:44.436  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sparkbots fieldId=0 fieldName=null extras=null}, false)
+11-29 19:16:47.223  1618  1618 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.sparkbots], userId:[0], reason:[package is added.].
+11-29 19:16:50.872  1618  1618 I AiAiEcho: AppFetcherImpl onPackageChanged com.sparkbots.
+11-29 19:16:51.000  1618  3530 I AiAiEcho: AppIndexer Package:[com.sparkbots] UserProfile:[0] Enabled:[true].
+11-29 19:16:51.000  1618  3530 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.sparkbots], userId:[0], reason:[package is updated.].
+11-29 19:16:53.487  1552  1552 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sparkbots fieldId=0 fieldName=null extras=null}, false)
+11-29 19:17:10.220  3703  3785 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.sparkbots/com.sparkbots.MainActivity}
+11-29 19:17:11.732  3718  3726 I com.sparkbots: Background concurrent copying GC freed 86326(2862KB) AllocSpace objects, 9(436KB) LOS objects, 49% free, 2513KB/5026KB, paused 59us,10us total 310.037ms
+11-29 19:17:17.267  1419  3689 I FontLog : Package com.sparkbots has no metadata [CONTEXT service_id=132 ]
+11-29 19:17:17.838  1466  4089 I BlockstoreStorage: Clearing Blockstore Data for package com.sparkbots [CONTEXT service_id=258 ]
+11-29 19:17:35.647  3718  3726 I com.sparkbots: Background young concurrent copying GC freed 83608(2292KB) AllocSpace objects, 0(0B) LOS objects, 47% free, 2652KB/5026KB, paused 20us,12us total 137.187ms
+11-29 19:18:15.815  3718  3726 I com.sparkbots: Background young concurrent copying GC freed 85397(2255KB) AllocSpace objects, 0(0B) LOS objects, 47% free, 2597KB/4937KB, paused 22us,10us total 182.286ms
+11-29 19:18:56.294  3718  3726 I com.sparkbots: Background concurrent copying GC freed 89952(2247KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2606KB/5212KB, paused 22us,10us total 114.252ms
+11-29 19:19:40.700  3718  3726 I com.sparkbots: Background young concurrent copying GC freed 95251(2309KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 2808KB/5212KB, paused 23us,9us total 158.575ms
+11-29 19:21:06.623  3718  3726 I com.sparkbots: Background young concurrent copying GC freed 95906(2323KB) AllocSpace objects, 0(0B) LOS objects, 46% free, 2818KB/5228KB, paused 18.249ms,12us total 81.535ms
+11-29 19:21:14.156   520  1203 I ActivityManager: Force stopping com.sparkbots appid=10192 user=0: from pid 7573
+11-29 19:21:14.163   520  1203 I ActivityManager: Killing 3718:com.sparkbots/u0a192 (adj 0): stop com.sparkbots due to from pid 7573
+11-29 19:21:14.167   520  1203 W ActivityTaskManager: Force removing ActivityRecord{d20c01d u0 com.sparkbots/.MainActivity t8 f}}: app died, no saved state
+11-29 19:21:14.171   840   874 V WindowManagerShell: Transition requested: android.os.BinderProxy@a453565 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.sparkbots/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.sparkbots/com.sparkbots.MainActivity} numActivities=0 lastActiveTime=57987 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6dab23a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+11-29 19:21:14.182   520  1203 W InputManager-JNI: Input channel object 'Letterbox_fullWindow_ActivityRecord{d20c01d u0 com.sparkbots/.MainActivity t8} (client)' was disposed without first being removed with the input manager!
+11-29 19:21:14.185   520  2564 I ImeTracker: com.sparkbots:fa6cf0a3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+11-29 19:21:14.185   520  2564 I ImeTracker: com.sparkbots:fa6cf0a3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-29 19:21:14.201   520  2371 I WindowManager: WIN DEATH: Window{ef272c9 u0 com.sparkbots/com.sparkbots.MainActivity}
+11-29 19:21:14.202   520  2371 W InputManager-JNI: Input channel object 'ef272c9 com.sparkbots/com.sparkbots.MainActivity (client)' was disposed without first being removed with the input manager!
+11-29 19:21:14.222   520   543 W WindowManager: Failed to deliver inset control state change to w=Window{ef272c9 u0 com.sparkbots/com.sparkbots.MainActivity EXITING}
+11-29 19:21:14.231   520   895 V ActivityManager: Got obituary of 3718:com.sparkbots
