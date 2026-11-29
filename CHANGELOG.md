@@ -5,6 +5,10 @@ What's new in each version of Sparkbots. New changes go under "Next"; each build
 
 ## Next
 
+- (nothing yet)
+
+## v0.1.20
+
 - A rival! Professor Wren's grandchild (you choose their name, or pick a famous film baddie's) battles you 5 times through the adventure, getting tougher each time
 - The Rust Raiders: a gang of bumbling robot-pinchers working for BOSS GRIMWRENCH. Their grunts turn up all over the land, and their number two, ADMIN VEX, guards the Crystal Cave
 - Missions: 6 jobs from people in Rivet, Sparkton and Emberton, with rewards. See MISSIONS in the MENU
